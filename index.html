@@ -2,71 +2,113 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#131722">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0f1420">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="invest_lab">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>invest_lab 版 202612251304</title>
+<title>invest_lab 版 202612251730</title>
+<!-- part:Theme v202612251730 needs:(なし) -->
 <style>
-:root{--bg:#131722;--card:#1e222d;--card2:#262b38;--line:#353c4e;--txt:#e4e7ef;--sub:#9aa3b5;--acc:#7aa2ff;--acc2:#2f5fd8;--ok:#2fb8a9;--warn:#ffb300;--bad:#f26663}
+/* Theme: 色・文字・余白・角の丸みは、ここだけで決める。部品の中には直接書かない。
+   文字3段(--f1 小・--f2 本文・--f3 大)、余白3段(--s1・--s2・--s3)、角の丸み2つ(--r1 押すもの・--r2 囲み)。
+   --acc=基調色(塗り) --acc-t=基調色の文字と線 --plus/--minus=損益の正負 --ok=『良い』だけに使う緑 --c1〜--c3=比べる線の色 */
+:root{--f1:12px;--f2:15px;--f3:22px;--s1:6px;--s2:10px;--s3:16px;--r1:10px;--r2:14px;--strip:#0f1420;--on-acc:#fff;--pill:999px}
+:root,:root[data-theme=dark]{color-scheme:dark;--bg:#0f1420;--card:#192030;--card2:#232c40;--line:#344059;--txt:#e8ecf5;--sub:#a3aec4;--acc:#2f66e0;--acc2:var(--acc);--acc-t:#8db1ff;--plus:#7fb0ff;--minus:#ff8a80;--plus-bg:#1b2c50;--minus-bg:#42222a;--ok:#4fd0a2;--warn:#ffb84d;--warn-bg:#3a2c14;--bad:#ff8a80;--bad-fill:#c23a34;--bad-txt:#ff8a80;--c1:#338ced;--c2:#d28e05;--c3:#e24d8b;--out:#080b12}
+:root[data-theme=light]{color-scheme:light;--bg:#f3f5fa;--card:#ffffff;--card2:#e9eef8;--line:#cfd7e6;--txt:#172033;--sub:#55617a;--acc:#2459d6;--acc-t:#1d4ec2;--plus:#1d55c4;--minus:#bf2c28;--plus-bg:#e1eafc;--minus-bg:#fbe6e4;--ok:#126b48;--warn:#8a5000;--warn-bg:#fdefd8;--bad:#bf2c28;--bad-fill:#bf2c28;--bad-txt:#bf2c28;--c1:#257de0;--c2:#c98500;--c3:#c8437f;--out:#dfe4ee}
+</style>
+<script>
+/* Theme: 明るい・暗いの切り替え。Theme.get() = "auto"|"light"|"dark"(選んだもの) / Theme.set(値) = 覚えて、すぐ変える。
+   auto は端末の設定に合わせる。画面が出る前に決めたいので、本体より先に head で動かす */
+window.Theme = (function () {
+  var KEY = "invest_lab_theme", mq = window.matchMedia ? matchMedia("(prefers-color-scheme: light)") : null, now = "auto";
+  try { now = localStorage.getItem(KEY) || "auto"; } catch (e) {}
+  function apply() {
+    var t = now === "light" || now === "dark" ? now : mq && mq.matches ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", t);
+    document.querySelector("meta[name=theme-color]").content = t === "light" ? "#f3f5fa" : "#0f1420";
+  }
+  function set(v) { now = v; try { localStorage.setItem(KEY, v); } catch (e) {} apply(); }
+  if (mq && mq.addEventListener) mq.addEventListener("change", apply);
+  apply();
+  return { get: function () { return now; }, set: set };
+})();
+</script>
+<!-- /part:Theme -->
+<style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:#000;color:var(--txt);font-family:-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif}
-#app{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);padding-bottom:calc(84px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
-header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + var(--safe-area-inset-top,env(safe-area-inset-top,0px))) 16px 8px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
-header.top h1{font-size:18px;margin:0;flex:1}
-header.top .ver{font-size:10px;color:var(--sub);font-weight:400;margin-left:8px}
-.icbtn{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:10px;width:42px;height:38px;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.icbtn .ic{width:20px;height:20px}
+:root{--it:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--ib:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
+html,body{margin:0;background:var(--out);color:var(--txt);font:var(--f2)/1.5 -apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif}
+#app{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);padding-bottom:calc(76px + var(--ib))}
+#app.docked{padding-bottom:calc(150px + var(--ib))}
+/* 時計や戻るボタンの後ろは、どちらの配色でも暗いまま(印がいつも白いため) */
+.strip{position:fixed;left:0;right:0;background:var(--strip);z-index:8}
+.strip.t{top:0;height:var(--it)}.strip.b{bottom:0;height:var(--ib)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(var(--s1) + var(--it)) var(--s3) var(--s1);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:var(--s1)}
+header.top h1{font-size:var(--f2);margin:0;flex:1}
+header.top .ver{font-size:var(--f1);color:var(--sub);font-weight:400;margin-left:var(--s1)}
+.icbtn{background:transparent;border:0;color:var(--txt);border-radius:var(--r1);width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.icbtn .ic{width:22px;height:22px}
 .icbtn.busy .ic{animation:pulse 1s ease-in-out infinite alternate}
 @keyframes pulse{to{opacity:.25}}
-main{padding:14px 16px}
-h2{font-size:14px;margin:18px 0 8px}
+main{padding:var(--s3)}
+h2{font-size:var(--f2);margin:var(--s3) 0 var(--s1)}
 h2:first-child{margin-top:0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.sub{color:var(--sub);font-size:12px;line-height:1.5}
-.el{border-top:1px solid var(--line);padding:10px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:var(--s3);margin-bottom:var(--s2)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}
+.sub{color:var(--sub);font-size:var(--f1);line-height:1.5}
+.el{border-top:1px solid var(--line);padding:var(--s2) 0}
 .el:first-child{border-top:0;padding-top:0}
 .el:last-child{padding-bottom:0}
-.empty{color:var(--sub);font-size:13px;padding:6px 0}
-.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.msg{font-size:12px;color:var(--ok);min-height:18px;margin-top:6px}
-.msg.w{color:var(--warn)}
-input[type=text],textarea{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:9px 8px;font:inherit;font-size:16px}
+.empty{color:var(--sub);padding:var(--s1) 0}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:var(--s2)}
+input[type=text],textarea{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:var(--r1);padding:var(--s2);font:inherit}
 textarea{resize:vertical;min-height:62px;line-height:1.5}
 button{font:inherit;color:inherit;cursor:pointer}
-nav.bot{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);z-index:7;padding-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
-nav.bot button{position:relative;background:none;border:0;padding:9px 2px 10px;font-size:11px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:3px}
-nav.bot button.on{color:var(--acc);font-weight:700}
+:focus-visible{outline:2px solid var(--acc-t);outline-offset:2px}
+nav.bot{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);z-index:7;padding-bottom:var(--ib)}
+nav.bot button{position:relative;background:none;border:0;padding:var(--s2) 2px;font-size:var(--f1);color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.bot button.on{color:var(--acc-t);font-weight:700}
 nav.bot .ic{width:22px;height:22px}
-.badge{position:absolute;top:4px;left:calc(50% + 6px);min-width:17px;height:17px;border-radius:9px;background:var(--bad);color:#1b0606;font-size:11px;font-weight:700;line-height:17px;text-align:center;padding:0 4px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));max-width:380px;width:calc(100% - 40px);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;text-align:center;z-index:9}
+/* 一番大事な操作を1つだけ、下のタブのすぐ上に大きく置く */
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(60px + var(--ib));width:100%;max-width:430px;padding:var(--s2) var(--s3) calc(var(--s2) + 4px);background:var(--bg);border-top:1px solid var(--line);z-index:6}
+.dock .btns{margin-top:var(--s1)}
+.dock .btn{min-height:50px}
+.badge{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;border-radius:var(--pill);background:var(--bad-fill);color:var(--on-acc);font-size:var(--f1);font-weight:700;line-height:18px;text-align:center;padding:0 4px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + var(--ib));max-width:380px;width:calc(100% - 40px);background:var(--card2);border:1px solid var(--line);border-radius:var(--r1);padding:var(--s2) var(--s3);text-align:center;z-index:9}
 .toast.w{color:var(--warn)}
+/* 文字を打っているあいだは、狭くなった画面に下のタブを出さない */
+body.typing nav.bot{display:none}
+body.typing .dock{bottom:0}
+@media (prefers-reduced-motion:no-preference){.fade{animation:fade .16s ease-out}@keyframes fade{from{opacity:0;transform:translateY(4px)}}}
+@media (prefers-reduced-motion:reduce){.icbtn.busy .ic{animation:none;opacity:.4}}
 </style>
 </head>
 <body>
+<div class="strip t"></div><div class="strip b"></div>
 <div id="app">
 <header class="top">
-  <h1>invest_lab<span class="ver">版 202612251304</span></h1>
+  <h1>invest_lab<span class="ver">版 202612251730</span></h1>
   <button class="icbtn" type="button" id="hload" data-act="load" aria-label="読み込む" data-ico="cloud"></button>
   <button class="icbtn" type="button" data-act="tab" data-v="set" aria-label="設定" data-ico="gear"></button>
 </header>
 <main id="main"></main>
 </div>
+<div class="dock u-hide" id="dock"></div>
 <nav class="bot" id="nav"></nav>
 <div class="toast u-hide" id="toast" role="status"></div>
-<!-- part:Ui v202612250204 needs:(共通の色の変数 --bg --card --line --txt --sub --acc --ok --warn --bad) -->
+<!-- part:Ui v202612251730 needs:(共通の色の変数 --bg --card --line --txt --sub --acc --ok --warn --bad) -->
 <style>
 /* Ui の見た目: 余白と幅の共通クラス。インラインの style を手書きせずにこれを付ける。inline style と同じ強さにするため !important */
-.u-mt4{margin-top:4px!important}.u-mt6{margin-top:6px!important}.u-mt8{margin-top:8px!important}.u-mt10{margin-top:10px!important}
-.u-mb6{margin-bottom:6px!important}.u-mb10{margin-bottom:10px!important}
+.u-mt4{margin-top:var(--s1)!important}.u-mt6{margin-top:var(--s1)!important}.u-mt8{margin-top:var(--s2)!important}.u-mt10{margin-top:var(--s2)!important}
+.u-mb6{margin-bottom:var(--s1)!important}.u-mb10{margin-bottom:var(--s2)!important}
 .u-w100{width:100%!important}
 /* 最初は隠す・出し入れする要素の共通クラス(Ui.show で付け外し)。inline の display と同じ強さにするため !important */
 .u-hide{display:none!important}
+.u-mt0{margin-top:0!important}
 </style>
 <script>
 /* Ui: 全部品とアプリ本体が使う、ごく小さな共通の道具。
@@ -91,18 +133,20 @@ window.Ui = (function () {
 })();
 </script>
 <!-- /part:Ui -->
-<!-- part:Btn v202612250204 needs:Ui -->
+<!-- part:Btn v202612251730 needs:Ui -->
 <style>
 /* Btn の見た目: ボタンは3種類(主=塗りつぶし・副=枠だけ・注意=赤い枠)×2つの大きさ(普通・小) */
-.btn{background:var(--acc);color:#0b0d24;border:0;border-radius:12px;padding:12px 14px;font-weight:700;font-size:14px;width:100%;display:block;text-align:center;text-decoration:none;cursor:pointer;transition:background .2s ease,color .2s ease,border-color .2s ease,transform .12s ease}
+.btn{background:var(--acc);color:var(--on-acc);border:0;border-radius:var(--r2);padding:var(--s2) var(--s3);font-weight:700;font-size:var(--f2);width:100%;display:block;text-align:center;text-decoration:none;cursor:pointer;transition:background .2s ease,color .2s ease,border-color .2s ease,transform .12s ease}
 .btn:active{transform:scale(.97)}
 .ic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .btn .ic{vertical-align:-.2em;margin-right:.4em}
 .btn.sub{background:transparent;border:1px solid var(--line);color:var(--txt);font-weight:500}
-.btn.warn{background:transparent;border:1px solid var(--bad);color:#ffb3b3;font-weight:500;position:relative;overflow:hidden}
-.btn.sm{width:auto;padding:7px 12px;font-size:12px;border-radius:10px;display:inline-block}
+.btn.warn{background:transparent;border:1px solid var(--bad);color:var(--bad-txt);font-weight:500;position:relative;overflow:hidden}
+.btn.sm{width:auto;padding:var(--s1) var(--s2);font-size:var(--f1);border-radius:var(--r1);display:inline-block}
 .btns .btn.sm{width:100%}
-.btn.warn.arm{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.sm{white-space:nowrap;min-height:34px}
+.row>.btn.sm{flex-shrink:0}
+.btn.warn.arm{background:var(--bad-fill);border-color:var(--bad-fill);color:var(--on-acc)}
 .btn.warn.arm::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,.85);animation:btn-count 3s linear forwards}
 @keyframes btn-count{to{width:0}}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}.btn:active{transform:none}.btn.warn.arm::after{animation:none}}
@@ -166,12 +210,12 @@ window.Btn = (function () {
 })();
 </script>
 <!-- /part:Btn -->
-<!-- part:Seg v202612250204 needs:Ui,Btn -->
+<!-- part:Seg v202612251730 needs:Ui,Btn -->
 <style>
 /* Seg の見た目: 横に並べて1つ選ぶボタン(選んだものに class "on") */
-.seg{display:flex;gap:6px}
-.seg button{flex:1;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 4px;font-size:14px;transition:background .2s ease,border-color .2s ease,color .2s ease}
-.seg button.on{background:var(--acc2);border-color:var(--acc2);color:#fff}
+.seg{display:flex;gap:var(--s1)}
+.seg button{flex:1;background:var(--card2);border:1px solid var(--line);border-radius:var(--r1);min-height:44px;padding:var(--s2) var(--s1);font-size:var(--f2);transition:background .2s ease,border-color .2s ease,color .2s ease}
+.seg button.on{background:var(--acc2);border-color:var(--acc2);color:var(--on-acc)}
 @media (prefers-reduced-motion:reduce){.seg button{transition:none}}
 </style>
 <script>
@@ -392,30 +436,40 @@ window.DriveSync = (function () {
 })();
 </script>
 <!-- /part:DriveSync -->
-<!-- part:Fig v202612251304 needs:Ui -->
+<!-- part:Fig v202612251730 needs:Ui,Btn -->
 <style>
-/* Fig の見た目: 印・数字・項目の行・表 */
-.tag{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--sub);white-space:nowrap}
-.tag.ok{border-color:var(--ok);color:var(--ok)}.tag.warn{border-color:var(--warn);color:var(--warn)}.tag.bad{border-color:var(--bad);color:var(--bad)}.tag.acc{border-color:var(--acc);color:var(--acc)}
-.pos{color:var(--ok)}.neg{color:var(--bad)}
+/* Fig の見た目: 印・数字・項目の行・表・知らせの帯 */
+.tag{display:inline-block;font-size:var(--f1);line-height:1.5;border:1px solid var(--line);border-radius:var(--pill);padding:0 var(--s1);color:var(--sub);white-space:nowrap}
+.tag.ok{border-color:var(--ok);color:var(--ok)}.tag.warn{border-color:var(--warn);color:var(--warn)}.tag.bad{border-color:var(--bad);color:var(--bad)}.tag.acc{border-color:var(--acc-t);color:var(--acc-t)}
+.pos{color:var(--plus)}.neg{color:var(--minus)}
 .num{font-variant-numeric:tabular-nums}
-.big{font-size:26px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
-.kv{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:5px 0}
-.kv>span:first-child{color:var(--sub);flex:none}
+.big{font-size:var(--f3);font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}
+.kv{display:flex;justify-content:space-between;gap:var(--s2);padding:var(--s1) 0}
+.kv>span:first-child{color:var(--sub);flex:none;max-width:50%;overflow-wrap:anywhere}
 .kv>span:last-child{text-align:right;overflow-wrap:anywhere;min-width:0}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2);margin-top:var(--s2)}
 .grid3 .sub{display:block}
-.name{font-weight:700;font-size:14px;overflow-wrap:anywhere;min-width:0}
-.txt{font-size:13px;line-height:1.5;overflow-wrap:anywhere;margin-top:4px}
-table.tb{width:100%;border-collapse:collapse;font-size:12px}
-.tb th{color:var(--sub);font-weight:500;text-align:right;padding:4px 3px;vertical-align:bottom}
-.tb td{text-align:right;padding:7px 3px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.name{font-weight:700;overflow-wrap:anywhere;min-width:0}
+.txt{overflow-wrap:anywhere;margin-top:var(--s1)}
+.alert{display:flex;align-items:center;gap:var(--s2);background:var(--warn-bg);border:1px solid var(--warn);color:var(--warn);border-radius:var(--r2);padding:var(--s2) var(--s3);margin-bottom:var(--s2);font-weight:700}
+.alert .ic{width:22px;height:22px}
+.alert>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.tile{border-radius:var(--r1);background:var(--card2);padding:var(--s2) var(--s3)}
+.tile.good{background:var(--plus-bg)}.tile.poor{background:var(--minus-bg)}
+.key{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+.key.c1{background:var(--c1)}.key.c2{background:var(--c2)}.key.c3{background:var(--c3)}.key.dd{background:var(--minus);opacity:.45}
+table.tb{width:100%;border-collapse:collapse;font-size:var(--f1);table-layout:fixed}
+.tb th{color:var(--sub);font-weight:500;text-align:right;padding:var(--s1) 3px;vertical-align:bottom;overflow-wrap:anywhere}
+.tb td{text-align:right;padding:var(--s2) 3px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;vertical-align:top}
 .tb th:first-child,.tb td:first-child{text-align:left}
+.tb td:first-child{color:var(--sub)}
+.tb.wide th:first-child{width:38%}
+.tb .best{font-weight:700;text-decoration:underline;text-decoration-color:var(--acc-t);text-decoration-thickness:2px;text-underline-offset:4px}
 </style>
 <script>
 /* Fig: 数字と印の見せ方だけを受け持つ部品(どのアプリの値かは知らない)。
    Fig.num(値, 小数の桁) / Fig.signed(値, 桁, 単位) = 正負で色 / Fig.pct(0〜1) / Fig.tag(文, 種類 ok|warn|bad|acc) / Fig.kv(名前, HTML)
-   Fig.cell(名前, HTML) = 名前つきの数字 / Fig.table(見出しの配列, 行(HTML の配列)の配列) */
+   Fig.cell(名前, HTML) = 名前つきの数字(名前は HTML でもよい) / Fig.table(見出し(HTML)の配列, 行(HTML の配列)の配列, 足すクラス(wide=1列目を広く)) / Fig.alert(HTML) = 目立つ知らせの帯 */
 window.Fig = (function () {
   function ok(v) { return typeof v === "number" && isFinite(v); }
   function num(v, d) { return ok(v) ? v.toFixed(d == null ? 0 : d) : "—"; }
@@ -427,15 +481,98 @@ window.Fig = (function () {
   function pct(v) { return ok(v) ? (v * 100).toFixed(1) + "%" : "—"; }
   function tag(t, kind) { return '<span class="tag' + (kind ? " " + kind : "") + '">' + Ui.esc(t) + "</span>"; }
   function kv(k, h) { return '<div class="kv"><span>' + Ui.esc(k) + "</span><span>" + h + "</span></div>"; }
-  function cell(k, h) { return "<div>" + Ui.sub(Ui.esc(k)) + '<span class="num">' + h + "</span></div>"; }
-  function table(head, rows) {
-    return '<table class="tb"><thead><tr>' + head.map(function (x) { return "<th>" + Ui.esc(x) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+  function cell(k, h) { return "<div>" + Ui.sub(k) + '<span class="num">' + h + "</span></div>"; }
+  function table(head, rows, cls) {
+    return '<table class="tb' + (cls ? " " + cls : "") + '"><thead><tr>' + head.map(function (x) { return "<th>" + x + "</th>"; }).join("") + "</tr></thead><tbody>" +
       rows.map(function (r) { return "<tr>" + r.map(function (c) { return "<td>" + c + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table>";
   }
-  return { num: num, signed: signed, pct: pct, tag: tag, kv: kv, cell: cell, table: table };
+  function alert(h) { return '<div class="alert" role="alert">' + Btn.icon("bolt") + "<span>" + h + "</span></div>"; }
+  return { ok: ok, num: num, signed: signed, pct: pct, tag: tag, kv: kv, cell: cell, table: table, alert: alert };
 })();
 </script>
 <!-- /part:Fig -->
+<!-- part:Plot v202612251730 needs:Ui -->
+<style>
+/* Plot の見た目: 線は 2px、目盛りは細く控えめ、面は薄く */
+.plot{display:block;width:100%;height:auto;touch-action:pan-y;margin-top:var(--s2);overflow:visible}
+.plot text{fill:var(--sub);font-size:var(--f1);font-variant-numeric:tabular-nums}
+.plot .base{stroke:var(--line);stroke-width:1}
+.plot .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.plot .s0{stroke:var(--acc-t)}.plot .s1{stroke:var(--c1)}.plot .s2{stroke:var(--c2)}.plot .s3{stroke:var(--c3)}
+.plot .dot{stroke:var(--card);stroke-width:2}
+.plot .d0{fill:var(--acc-t)}.plot .d1{fill:var(--c1)}.plot .d2{fill:var(--c2)}.plot .d3{fill:var(--c3)}
+.plot .wash{fill:var(--acc-t);opacity:.1}
+.plot .dd{fill:var(--minus);opacity:.16}
+.plot .drop{stroke:var(--minus);stroke-width:2}
+.plot .cross{stroke:var(--sub);stroke-width:1}
+.plot .read{fill:var(--txt);font-weight:700}
+.spark{display:block;width:72px;height:28px;flex:none}
+.spark path{fill:none;stroke:var(--sub);stroke-width:1.5;stroke-linejoin:round}
+.spark line{stroke:var(--line)}
+.dv{display:block;width:100%;height:8px;margin-top:4px}
+.dv line{stroke:var(--sub);stroke-width:1;vector-effect:non-scaling-stroke}
+.dv .p{fill:var(--plus)}.dv .m{fill:var(--minus)}
+</style>
+<script>
+/* Plot: 図を描くだけの部品(SVG)。点は [[何回目, 値]…]。値の意味は知らない。
+   Plot.equity(点, {from, to}) = 1本の推移と、いちばん大きな落ち込みの範囲 / Plot.lines([点…]) = 何本かを重ねる(色は 1〜3 の順で固定。描けないものは飛ばす)
+   Plot.spark(点) = 一覧用の小さな線 / Plot.bar(値, 端の値) = 0 を真ん中にした棒 / Plot.valid(点) = 描けるか
+   図の上を指でなぞると、その回の値を出す(文書全体で1か所だけ受ける) */
+window.Plot = (function () {
+  var W = 320, H = 150, T = 14, B = 18, reg = {}, n = 0;
+  function valid(p) { return Array.isArray(p) && p.length > 1 && p.every(function (x) { return Array.isArray(x) && isFinite(x[0]) && isFinite(x[1]) && x[0] !== null && x[1] !== null; }); }
+  function scale(list) {
+    var xs = 1, lo = 0, hi = 0;
+    list.forEach(function (p) { p.forEach(function (q) { xs = Math.max(xs, q[0]); lo = Math.min(lo, q[1]); hi = Math.max(hi, q[1]); }); });
+    if (hi === lo) hi = lo + 1;
+    return { n: xs, lo: lo, hi: hi, x: function (v) { return +(5 + v / xs * (W - 10)).toFixed(1); }, y: function (v) { return +(T + (hi - v) / (hi - lo) * (H - T - B)).toFixed(1); } };
+  }
+  function path(p, s) { return "M" + p.map(function (q) { return s.x(q[0]) + " " + s.y(q[1]); }).join("L"); }
+  function text(v) { var t = Math.abs(v).toFixed(1); return (+t === 0 ? "" : v > 0 ? "+" : "−") + t; }
+  function at(p, i) { for (var k = 0; k < p.length; k++) if (p[k][0] >= i) return p[k]; return p[p.length - 1]; }
+  function frame(list, s, inner, label, ks) {
+    var id = "p" + (++n), old = Object.keys(reg); if (old.length > 40) delete reg[old[0]];
+    reg[id] = { list: list, s: s, ks: ks };
+    return '<svg class="plot" data-plot="' + id + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + Ui.esc(label) + '">' +
+      '<line class="base" x1="0" x2="' + W + '" y1="' + s.y(0) + '" y2="' + s.y(0) + '"/>' + inner +
+      '<text x="0" y="' + (H - 3) + '">0回</text><text x="' + W + '" y="' + (H - 3) + '" text-anchor="end">' + s.n + "回</text><g></g></svg>";
+  }
+  function dot(q, s, k) { return '<circle class="dot d' + k + '" r="5" cx="' + s.x(q[0]) + '" cy="' + s.y(q[1]) + '"/>'; }
+  function equity(p, dd) {
+    var s = scale([p]), last = p[p.length - 1], h = "", hit = dd && dd.to > dd.from;
+    if (hit) {
+      var a = at(p, dd.from), b = at(p, dd.to), x = s.x(a[0]);
+      h += '<rect class="dd" x="' + x + '" y="' + T + '" width="' + Math.max(2, s.x(b[0]) - x).toFixed(1) + '" height="' + (H - T - B) + '"/><line class="drop" x1="' + s.x(b[0]) + '" x2="' + s.x(b[0]) + '" y1="' + s.y(a[1]) + '" y2="' + s.y(b[1]) + '"/>';
+    }
+    h += '<path class="wash" d="' + path(p, s) + "L" + s.x(last[0]) + " " + s.y(0) + "L" + s.x(p[0][0]) + " " + s.y(0) + 'Z"/><path class="ln s0" d="' + path(p, s) + '"/>' + dot(last, s, 0);
+    return frame([p], s, h, "損益の推移 " + text(last[1]) + " pips");
+  }
+  function lines(list) {
+    var ks = [], ps = list.filter(function (p, i) { if (valid(p)) ks.push(i + 1); return valid(p); }), s = scale(ps);
+    return frame(ps, s, ps.map(function (p, i) { return '<path class="ln s' + ks[i] + '" d="' + path(p, s) + '"/>'; }).join("") + ps.map(function (p, i) { return dot(p[p.length - 1], s, ks[i]); }).join(""), "損益の推移 " + ps.length + "件", ks);
+  }
+  function spark(p) {
+    var s = scale([p]);
+    return '<svg class="spark" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><line vector-effect="non-scaling-stroke" x1="0" x2="' + W + '" y1="' + s.y(0) + '" y2="' + s.y(0) + '"/><path vector-effect="non-scaling-stroke" d="' + path(p, s) + '"/></svg>';
+  }
+  function bar(v, max) {
+    var w = max > 0 ? Math.min(50, Math.abs(v) / max * 50) : 0;
+    return '<svg class="dv" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="' + (v >= 0 ? "p" : "m") + '" y="1" height="6" x="' + (v >= 0 ? 50 : 50 - w).toFixed(1) + '" width="' + w.toFixed(1) + '"/><line x1="50" x2="50" y1="0" y2="8"/></svg>';
+  }
+  function trace(ev) {
+    var svg = ev.target.closest ? ev.target.closest("svg.plot") : null, o = svg && reg[svg.getAttribute("data-plot")];
+    Array.prototype.forEach.call(document.querySelectorAll("svg.plot>g"), function (g) { if (g.parentNode !== svg) g.innerHTML = ""; });
+    if (!o) return;
+    var r = svg.getBoundingClientRect(), s = o.s, i = ((ev.clientX - r.left) / r.width * W - 5) / (W - 10) * s.n;
+    var near = o.list.map(function (p) { return p.reduce(function (a, q) { return Math.abs(q[0] - i) < Math.abs(a[0] - i) ? q : a; }); }), x = s.x(near.reduce(function (a, q) { return Math.abs(q[0] - i) < Math.abs(a[0] - i) ? q : a; })[0]);
+    svg.lastChild.innerHTML = '<line class="cross" x1="' + x + '" x2="' + x + '" y1="' + T + '" y2="' + (H - B) + '"/>' + near.map(function (q, k) { return dot(q, s, o.ks ? o.ks[k] : 0); }).join("") +
+      '<text class="read" y="10" x="' + Math.min(W, Math.max(0, x)) + '" text-anchor="' + (x < W * .3 ? "start" : x > W * .7 ? "end" : "middle") + '">' + (o.list.length > 1 ? near.map(function (q) { return text(q[1]); }).join(" / ") : near[0][0] + "回 " + text(near[0][1])) + "</text>";
+  }
+  ["pointerdown", "pointermove"].forEach(function (t) { document.addEventListener(t, trace, { passive: true }); });
+  return { equity: equity, lines: lines, spark: spark, bar: bar, valid: valid };
+})();
+</script>
+<!-- /part:Plot -->
 <!-- part:DriveBox v202612251304 needs:GAuth -->
 <script>
 /* DriveBox: Google ドライブの「ほかの道具が作ったファイルを読む」「新しいファイルを置く」だけの部品(アプリを選ばない)。
@@ -491,7 +628,7 @@ window.DriveBox = (function () {
 })();
 </script>
 <!-- /part:DriveBox -->
-<!-- part:Invest v202612251304 needs:(なし) -->
+<!-- part:Invest v202612251730 needs:(なし) -->
 <script>
 /* Invest: PC の書き出し(invest_lab.* の JSON)の決まりごとだけを知っている部品。画面・通信・保存は持たない。
    Invest.KINDS = 読む4種類 / Invest.file(種類) = ファイル名 / Invest.valid(種類, 中身) = 形が合うか
@@ -540,24 +677,102 @@ window.Invest = (function () {
 })();
 </script>
 <!-- /part:Invest -->
-<!-- part:Sample v202612251304 needs:(なし) -->
+<!-- part:Stats v202612251730 needs:(なし) -->
 <script>
-/* Sample: まだ何も読み込んでいないときに出す見本(すべて作り物の数字)。Sample.make(今) = {home, results, journal, notices} */
+/* Stats: 良し悪しの決まりと集計だけの部品(画面・通信・保存は持たない)。
+   Stats.TRADES=100 / Stats.JUDGED=30 = これより少ないと『回数不足』(PC の道具の目安と同じ)
+   Stats.few(検証) / Stats.verdict(検証) = {label, kind} / Stats.sort(検証の配列, "new"|"mean"|"dd") / Stats.best(検証の配列, 項目) = いちばん良いものの番号(比べられなければ -1)
+   Stats.diff(検証の配列) = 値が違う設定だけ [{key, values}] / Stats.mean(行の配列, 項目) = {n, v}
+   Stats.byReason(行, 項目) = [{reason, decision, n, v}](回数の多い順) / Stats.byHour(行, 項目) = [{label, in:{n,v}, out:{n,v}}](4時間ごと) / Stats.reasons(行, 数) = よく使う理由
+   行 = {time, decision, reason, score} */
+window.Stats = (function () {
+  var TRADES = 100, JUDGED = 30, SURE = 2;
+  function ok(v) { return typeof v === "number" && isFinite(v); }
+  function few(x) { return !(x.trades >= TRADES); }
+  /* 偶然で説明できる範囲(t 値が ±2 の内側)は『偶然かも』、前半と未使用の期間で正負が逆のものは『不安定』 */
+  function verdict(x) {
+    var m = x.expectancy_pips;
+    if (!ok(m)) return { label: "取引なし", kind: "" };
+    if (few(x)) return { label: "回数不足", kind: "warn" };
+    if (ok(x.first_expectancy) && ok(x.unseen_expectancy) && x.first_expectancy * x.unseen_expectancy < 0) return { label: "不安定", kind: "" };
+    if (!ok(x.t_value)) return m > 0 ? { label: "プラス", kind: "acc" } : { label: "マイナス", kind: "bad" };
+    return x.t_value >= SURE ? { label: "良い", kind: "ok" } : x.t_value <= -SURE ? { label: "悪い", kind: "bad" } : { label: "偶然かも", kind: "" };
+  }
+  function sort(a, by) {
+    var key = by === "mean" ? "expectancy_pips" : by === "dd" ? "max_dd_pips" : "run_id", dir = by === "dd" ? 1 : -1;
+    return a.slice().sort(function (x, y) { var p = ok(x[key]), q = ok(y[key]); return p && q ? (x[key] - y[key]) * dir || y.run_id - x.run_id : p ? -1 : q ? 1 : y.run_id - x.run_id; });
+  }
+  function best(a, key) {
+    var sign = key === "max_dd_pips" ? -1 : 1, b = -1, count = 0;
+    a.forEach(function (x, i) { if (few(x) || !ok(x[key])) return; count++; if (b < 0 || x[key] * sign > a[b][key] * sign) b = i; });
+    return count > 1 && a.filter(function (x) { return !few(x) && x[key] === a[b][key]; }).length === 1 ? b : -1;
+  }
+  function diff(a) {
+    var keys = [];
+    a.forEach(function (x) { Object.keys(x.settings || {}).forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); }); });
+    return keys.map(function (k) { return { key: k, values: a.map(function (x) { return x.settings && Object.prototype.hasOwnProperty.call(x.settings, k) ? String(x.settings[k]) : "—"; }) }; })
+      .filter(function (d) { return d.values.some(function (v) { return v !== d.values[0]; }); });
+  }
+  function mean(rows, k) {
+    var a = rows.map(function (r) { return r.score ? r.score[k] : null; }).filter(ok);
+    return { n: a.length, v: a.length ? a.reduce(function (s, v) { return s + v; }, 0) / a.length : null };
+  }
+  function norm(s) { s = String(s || ""); return (s.normalize ? s.normalize("NFKC") : s).split(/\s+/).filter(Boolean).join(" "); }
+  function judged(rows) { return rows.filter(function (r) { return r.decision === "入る" || r.decision === "見送る"; }); }
+  function byReason(rows, k) {
+    var g = {}, order = [];
+    judged(rows).forEach(function (r) { var id = r.decision + "|" + norm(r.reason); if (!g[id]) { g[id] = { reason: norm(r.reason), decision: r.decision, rows: [] }; order.push(g[id]); } g[id].rows.push(r); });
+    return order.map(function (x) { var m = mean(x.rows, k); return { reason: x.reason, decision: x.decision, n: m.n, v: m.v }; }).filter(function (x) { return x.n; }).sort(function (a, b) { return b.n - a.n || b.v - a.v; });
+  }
+  function byHour(rows, k) {
+    var out = [];
+    for (var h = 0; h < 24; h += 4) {
+      var a = judged(rows).filter(function (r) { var m = /[ T](\d\d?):/.exec(r.time || ""); return m && +m[1] >= h && +m[1] < h + 4; });
+      var x = { label: h + "〜" + (h + 4) + "時", in: mean(a.filter(function (r) { return r.decision === "入る"; }), k), out: mean(a.filter(function (r) { return r.decision === "見送る"; }), k) };
+      if (x.in.n || x.out.n) out.push(x);
+    }
+    return out;
+  }
+  function reasons(rows, max) {
+    var c = {}; rows.forEach(function (r) { var t = norm(r.reason); if (t && t.length <= 20) c[" " + t] = (c[" " + t] || 0) + 1; });
+    return Object.keys(c).sort(function (a, b) { return c[b] - c[a]; }).slice(0, max).map(function (t) { return t.slice(1); });
+  }
+  return { TRADES: TRADES, JUDGED: JUDGED, few: few, verdict: verdict, sort: sort, best: best, diff: diff, mean: mean, byReason: byReason, byHour: byHour, reasons: reasons };
+})();
+</script>
+<!-- /part:Stats -->
+<!-- part:Sample v202612251730 needs:(なし) -->
+<script>
+/* Sample: まだ何も読み込んでいないときに出す見本(すべて計算で作った、作り物の数字)。Sample.make(今) = {home, results, journal, notices} */
 window.Sample = (function () {
+  function dice(seed) { return function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; }
+  function r1(v) { return Math.round(v * 10) / 10; }
+  function run(id, name, n, tilt, settings) {
+    var rnd = dice(id * 7919), cum = 0, peak = 0, top = 0, all = [[0, 0]], dd = 0, from = 0, to = 0, win = 0, ps = [];
+    for (var i = 1; i <= n; i++) { var p = (rnd() - 0.5) * 8 + tilt; ps.push(p); if (p > 0) win++; cum += p; if (cum > peak) { peak = cum; top = i; } if (peak - cum > dd) { dd = peak - cum; from = top; to = i; } all.push([i, r1(cum)]); }
+    var step = Math.max(1, Math.floor(n / 50)), m = cum / n, sd = Math.sqrt(ps.reduce(function (s, p) { return s + (p - m) * (p - m); }, 0) / (n - 1));
+    return { run_id: id, name: name, strategy: "見本", period: "見本の期間", trades: n, total_pips: r1(cum), expectancy_pips: Math.round(m * 1000) / 1000, win_rate: win / n, folder: "", settings: settings,
+      t_value: m / (sd / Math.sqrt(n)), max_dd_pips: r1(dd), dd_from: from, dd_to: to, curve: all.filter(function (q) { return q[0] % step === 0 || q[0] === n || q[0] === from || q[0] === to; }) };
+  }
   function make(now) {
     function at(minAgo) { return new Date(now + 9 * 3600000 - minAgo * 60000).toISOString().slice(0, 16).replace("T", " "); }
     function doc(k, o) { return Object.assign({ format: "invest_lab." + k, version: 1, written_at: at(1).replace(" ", "T") + ":00+09:00", tool: "sample" }, o); }
-    var rows = [["買い", 100.1, "", "", null], ["売り", 100.2, "入る", "見本の理由", [1, 2, 3, -1]], ["買い", 100, "見送る", "見本の理由", [-1, -2, 1, -3]]].map(function (r, i) {
-      var t = at(30 + i * 90);
-      return { id: t + "|" + r[0] + "|見本", time: t, strategy: "見本", side: r[0], price: r[1], sent: "Discord", decision: r[2], reason: r[3],
-        score: r[4] && { "15分後": r[4][0], "60分後": r[4][1], "最大の含み益": r[4][2], "最大の含み損": r[4][3] } };
-    });
+    var rnd = dice(4242), rows = [], why = ["見本の理由A", "見本の理由B", "見本の理由C"];
+    for (var i = 0; i < 48; i++) {
+      var t = at(30 + i * 190), side = rnd() > 0.5 ? "買い" : "売り", d = i < 2 ? "" : rnd() > 0.5 ? "入る" : "見送る", s = r1((rnd() - 0.5) * 8 + (d === "入る" ? 1 : -1));
+      rows.push({ id: t + "|" + side + "|見本", time: t, strategy: "見本", side: side, price: 100 + Math.round(rnd() * 100) / 100, sent: "Discord", decision: d, reason: d ? why[Math.floor(rnd() * 3)] : "",
+        score: d ? { "15分後": r1(s / 2), "60分後": s, "最大の含み益": r1(Math.abs(s) + 2), "最大の含み損": r1(-Math.abs(s) / 2 - 1) } : null });
+    }
+    var runs = [run(4, "見本 D", 240, 0.95, { "幅": "3", "待ち": "10" }), run(3, "見本 C", 40, 0.7, { "幅": "2", "待ち": "10" }), run(2, "見本 B", 180, -0.6, { "幅": "3", "待ち": "5" }), run(1, "見本 A", 200, 0.1, { "幅": "1", "待ち": "5" })];
+    runs.forEach(function (x, i) { x.run_at = at(1440 * (i + 1)); });
     return {
-      home: doc("home", { data: { available: true, last_time: at(20), last_mid: 100, spread_pips: 1, behind_days: 0 }, watch: { state: "running", mode: "discord" }, signals: { total: 3, undecided: 1, last_time: rows[0].time } }),
-      results: doc("results", { total: 2, experiments: [2, 1].map(function (n) { return { run_id: n, run_at: at(1440 * (3 - n)), name: "見本 " + n, strategy: "見本", period: "見本の期間", trades: 100, total_pips: n === 2 ? 10 : -10, expectancy_pips: n === 2 ? 0.1 : -0.1, win_rate: 0.5, folder: "" }; }) }),
-      journal: doc("journal", { total: 3, rows: rows, summary: rows.slice(1).map(function (r) { return Object.assign({ decision: r.decision, count: 1 }, r.score); }),
-        latest_trades: { run_id: 2, name: "見本 2", total: 2, rows: [1, -1].map(function (p, i) { return { entry_time: at(200 + i * 60), exit_time: at(190 + i * 60), side: "買い", entry: 100, exit: 100 + p / 100, pnl_pips: p, reason: "見本" }; }) } }),
-      notices: doc("notices", { items: rows.map(function (r) { return { id: r.id, time: r.time, title: "見本 " + r.side + " " + r.price, needs_decision: !r.decision }; }) })
+      home: doc("home", { data: { available: true, last_time: at(20), last_mid: 100, spread_pips: 1, behind_days: 0 }, watch: { state: "running", mode: "discord" }, signals: { total: rows.length, undecided: 2, last_time: rows[0].time } }),
+      results: doc("results", { total: runs.length, experiments: runs }),
+      journal: doc("journal", { total: rows.length, rows: rows, summary: ["入る", "見送る"].map(function (d) {
+          var g = rows.filter(function (r) { return r.decision === d; }), o = { decision: d, count: g.length };
+          ["15分後", "60分後", "最大の含み益", "最大の含み損"].forEach(function (k) { o[k] = g.reduce(function (s, r) { return s + r.score[k]; }, 0) / g.length; }); return o; }),
+        latest_trades: { run_id: 4, name: "見本 D", total: 2, rows: [1, -1].map(function (p, i) { return { entry_time: at(200 + i * 60), exit_time: at(190 + i * 60), side: "買い", entry: 100, exit: 100 + p / 100, pnl_pips: p, reason: "見本" }; }) } }),
+      notices: doc("notices", { items: rows.slice(0, 12).map(function (r) { return { id: r.id, time: r.time, title: "見本 " + r.side + " " + r.price, needs_decision: !r.decision }; }) })
     };
   }
   return { make: make };
@@ -595,7 +810,7 @@ window.Store = (function () {
 })();
 </script>
 <!-- /part:Store -->
-<!-- part:Courier v202612251304 needs:GAuth,DriveBox,DriveSync,Invest,Store -->
+<!-- part:Courier v202612251730 needs:GAuth,DriveBox,DriveSync,Invest,Store -->
 <script>
 /* Courier: ドライブと Store の間の運び役(画面は持たない)。
    Courier.run() = 判断を送る → 4種類を読む → 端末どうしの記録を合わせる。Promise<{warn: [気づいたこと…]}>
@@ -623,7 +838,7 @@ window.Courier = (function () {
   }
   function pull(tok) {
     return DriveBox.find(tok, FROM, Invest.KINDS.map(Invest.file)).then(function (r) {
-      if (!r.folder) throw new Error("ドライブに " + FROM + " フォルダがありません");
+      if (!r.folder) throw new Error("PC の書き出しを先に動かしてください");
       return Promise.all(Invest.KINDS.map(function (k) { return take(tok, k, r.files[Invest.file(k)] || []); }));
     }).then(function (got) { Store.saveCache(); return Invest.KINDS.filter(function (k, i) { return !got[i]; }).map(Invest.file); });
   }
@@ -662,66 +877,183 @@ window.Courier = (function () {
 })();
 </script>
 <!-- /part:Courier -->
-<!-- part:Views v202612251304 needs:Ui,Btn,Seg,Fig,Invest -->
+<!-- part:Views v202612251730 needs:Ui,Btn,Seg,Fig,Plot,Stats,Invest,Theme -->
+<style>
+.raw{display:block;width:100%;background:none;border:0;padding:0;text-align:left}
+.nline{display:block}
+.notes{color:var(--warn);font-size:var(--f1);overflow-wrap:anywhere}
+.gap{margin-top:40px}
+.run{display:grid;grid-template-columns:44px 1fr;align-items:center;margin-left:calc(var(--s2) * -1)}
+.pick{width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center}
+.pick i{width:24px;height:24px;border:2px solid var(--sub);border-radius:var(--pill);display:grid;place-items:center;color:transparent}
+.pick[aria-pressed=true] i{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.line{display:grid;grid-template-columns:minmax(0,1fr) 72px 52px;gap:var(--s2);align-items:center}
+.line>span:last-child{text-align:right}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.chips{display:flex;flex-wrap:wrap;gap:var(--s1);margin-top:var(--s2)}
+.chip{background:var(--card2);border:1px solid var(--line);border-radius:var(--pill);padding:var(--s1) var(--s2);min-height:36px;font-size:var(--f1);max-width:100%;overflow-wrap:anywhere}
+.card.on{border-color:var(--acc-t)}
+.dock .sub{display:block;text-align:center}
+.btn:disabled{background:var(--card2);color:var(--sub);cursor:default}
+</style>
 <script>
-/* Views: 画面の部品。どれも {html(m) = 画面の HTML, on: {操作の名前: 関数(押されたボタン, app)}} の形で、保存・通信はしない(app に頼む)。
-   m = App.model() が作る、その時点の値 {now, sample, home, results, journal, notices, rowOf(id), eff(行), undecided, fresh(id), outbox, at, askId, clientId} */
+/* Views: 画面の部品。どれも {html(m) = 画面の HTML, dock(m) = 下に大きく置く操作の HTML, after(app) = 出したあと, on: {操作の名前: 関数(押されたボタン, app)}} の形で、保存・通信はしない(app に頼む)。
+   m = App.model() が作る、その時点の値 {now, sample, home, results, journal, notices, rowOf(id), eff(行), judged(判断を当てはめた行の配列), todo(未記入の通知の id), undecided, fresh(id), outbox, at, askId, clientId} */
 window.Views = (function () {
   var E = Ui.esc;
-  function side(s) { return s ? Fig.tag(s, s === "買い" ? "ok" : s === "売り" ? "bad" : "") : ""; }
+  function side(s) { return s ? Fig.tag((s === "買い" ? "▲ " : s === "売り" ? "▼ " : "") + s) : ""; }
   function judged(e) {
     var st = { queue: ["未送信", "warn"], wait: ["反映待ち", "acc"], lost: ["未反映", "warn"] }[e.state];
-    return Fig.tag(e.decision || "未記入", e.decision ? "acc" : "warn") + (st ? " " + Fig.tag(st[0], st[1]) : "");
+    return Fig.tag(e.decision || "未記入", e.decision === "入る" ? "acc" : e.decision ? "" : "warn") + (st ? " " + Fig.tag(st[0], st[1]) : "");
   }
   function scores(s) {
     return s ? '<div class="grid3">' + [["15分後", "15分後"], ["60分後", "60分後"]].map(function (k) { return Fig.cell(k[0], Fig.signed(s[k[1]], 1)); }).join("") +
       Fig.cell("含み益/含み損", Fig.signed(s["最大の含み益"], 1) + " / " + Fig.signed(s["最大の含み損"], 1)) + "</div>" : "";
   }
   function price(v) { return Fig.num(v, 3); }
+  function act(label, name, o) { o = o || {}; return Btn.html(label, { kind: o.kind, size: o.size, icon: o.icon || false, cls: o.cls, attr: 'type="button" data-act="' + name + '"' + (o.v == null ? "" : ' data-v="' + E(o.v) + '"') + (o.attr || "") }); }
+  function todoDock(m) { return m.todo.length ? act("判断する " + m.todo.length + "件", "todo", { icon: "bolt" }) : ""; }
+
+  /* 検証結果1件の見せ方(ホーム・検証結果・比べる で共通) */
+  var Run = {
+    name: function (x) { return E(x.name || x.strategy || "#" + x.run_id); },
+    mark: function (x) { var v = Stats.verdict(x); return Fig.tag(v.label, v.kind); },
+    drop: function (v) { return Fig.ok(v) ? Fig.signed(-Math.abs(v), 1) : "—"; },
+    tile: function (x) {
+      var v = x.expectancy_pips, k = Stats.verdict(x).kind;
+      return '<span class="tile nline ' + (k === "ok" || k === "acc" ? "good" : k === "bad" ? "poor" : "") + '">' + '<span class="row"><span class="big">' + Fig.signed(v, 2, " pips") + "</span>" + this.mark(x) + "</span>" + Ui.sub("1回の平均") + "</span>";
+    },
+    facts: function (x) { return '<div class="grid3">' + Fig.cell("勝率", Fig.pct(x.win_rate)) + Fig.cell("回数", Fig.num(x.trades) + "回") + Fig.cell('<i class="key dd"></i>落ち込み', this.drop(x.max_dd_pips)) + "</div>"; },
+    plot: function (x) { return Plot.valid(x.curve) ? Plot.equity(x.curve, { from: x.dd_from, to: x.dd_to }) : ""; },
+    line: function (x) {
+      return '<span class="line"><span><span class="name nline">' + this.name(x) + "</span>" + this.mark(x) + "</span>" + (Plot.valid(x.curve) ? Plot.spark(x.curve) : "<span></span>") + "<span>" + Fig.signed(x.expectancy_pips, 2) + "</span></span>";
+    }
+  };
 
   /* ① ホーム */
   var Home = {
-    WATCH: { running: ["動いている", "ok"], not_running_in_app: ["止まっている", "warn"], app_closed: ["画面アプリが閉じている", "warn"] },
-    MODE: { discord: "Discord に通知", screen_only: "画面だけ" },
+    WATCH: { running: ["動いている", "acc"], not_running_in_app: ["止まっている", "warn"], app_closed: ["画面アプリが閉じている", "warn"] },
+    MODE: { discord: "Discord に通知", screen_only: "画面だけ" }, OLD_DATA: 4 * 86400000, OLD_PC: 86400000,
+    alerts: function (m) {
+      var h = m.home, a = [], old = h && h.data.available ? m.now - Invest.jst(h.data.last_time) : 0, wrote = h ? m.now - Invest.jst(h.written_at) : 0;
+      if (old > this.OLD_DATA) a.push("データが古い ・ " + Invest.age(old));
+      if (wrote > this.OLD_PC) a.push("PC の書き出しが止まっている ・ " + Invest.age(wrote));
+      return a.map(Fig.alert).join("");
+    },
+    hero: function (m) {
+      var a = m.results ? Stats.sort(m.results.experiments, "new") : [], x = a[0];
+      if (!x) return "<h2>検証結果</h2>" + Ui.card(Ui.empty("なし"));
+      return "<h2>最新の検証</h2>" + Ui.card(act('<span class="row u-mb10"><span class="name">' + Run.name(x) + "</span>" + Ui.sub(E(Invest.shortTime(x.run_at))) + "</span>" + Run.tile(x), "run", { kind: "raw", cls: "raw", v: x.run_id }) + Run.facts(x) + Run.plot(x)) +
+        (a.length > 1 ? "<h2>その前の検証</h2>" + Ui.card(a.slice(1, 4).map(function (y) { return Ui.el(act(Run.line(y), "run", { kind: "raw", cls: "raw", v: y.run_id })); }).join("")) : "");
+    },
     html: function (m) {
-      var h = m.home; if (!h) return Ui.card(Ui.empty("なし"));
-      var d = h.data, w = this.WATCH[h.watch.state] || ["不明", ""], wrote = Invest.jst(h.written_at), late = !(m.now - wrote < 5 * 60000), old = m.now - Invest.jst(d.last_time);
-      return "<h2>最後の足</h2>" + Ui.card(d.available ?
-          '<div class="big">' + price(d.last_mid) + "</div>" + Fig.kv("時刻", E(Invest.shortTime(d.last_time))) + Fig.kv("データの古さ", Fig.tag(Invest.age(old), old > 4 * 86400000 ? "warn" : "ok")) + Fig.kv("スプレッド", Fig.num(d.spread_pips, 1) + " pips")
-          : Ui.empty("データなし")) +
-        "<h2>見張り</h2>" + Ui.card(Fig.kv("状況", Fig.tag(w[0], late ? "" : w[1])) + (h.watch.mode ? Fig.kv("方法", E(this.MODE[h.watch.mode] || h.watch.mode)) : "") + Fig.kv("PC の書き出し", Fig.tag(Invest.age(m.now - wrote), late ? "warn" : "ok"))) +
-        "<h2>通知</h2>" + Ui.card('<div class="grid3">' + Fig.cell("全部", '<span class="big">' + Fig.num(h.signals.total) + "</span>") + Fig.cell("未記入", '<span class="big">' + m.undecided + "</span>") + Fig.cell("新着", '<span class="big">' + m.freshCount + "</span>") + "</div>" +
-          Fig.kv("最後の通知", E(Invest.shortTime(h.signals.last_time))) + Btn.html("通知を見る", { kind: "sub", size: "sm", cls: "u-w100 u-mt8", icon: "bolt", attr: 'type="button" data-act="tab" data-v="notices"' }));
-    }, on: {}
+      var h = m.home; if (!h) return this.hero(m);
+      var d = h.data, w = this.WATCH[h.watch.state] || ["不明", ""], wrote = m.now - Invest.jst(h.written_at), late = !(wrote < 5 * 60000), old = m.now - Invest.jst(d.last_time);
+      return this.alerts(m) + this.hero(m) +
+        "<h2>通知</h2>" + Ui.card(act('<span class="grid3 u-mt0">' + Fig.cell("未記入", '<span class="big">' + m.undecided + "</span>") + Fig.cell("新着", '<span class="big">' + m.freshCount + "</span>") + Fig.cell("全部", '<span class="big">' + Fig.num(h.signals.total) + "</span>") + "</span>", "tab", { kind: "raw", cls: "raw", v: "notices" })) +
+        "<h2>データ</h2>" + Ui.card((d.available ? Fig.kv("最後の足", '<span class="num">' + price(d.last_mid) + "</span> " + Fig.tag(Invest.age(old), old > this.OLD_DATA ? "warn" : "")) + Fig.kv("スプレッド", Fig.num(d.spread_pips, 1) + " pips") : Fig.kv("最後の足", "データなし")) +
+          Fig.kv("見張り", Fig.tag(w[0], late ? "" : w[1])) + (h.watch.mode ? Fig.kv("方法", E(this.MODE[h.watch.mode] || h.watch.mode)) : "") + Fig.kv("PC の書き出し", Fig.tag(Invest.age(wrote), late ? "warn" : "")));
+    },
+    dock: function (m) { return todoDock(m) || act("読み込む", "load", { icon: "cloud" }); },
+    on: { run: function (b, app) { Results.open = +b.getAttribute("data-v"); Results.by = "new"; Results.jump = true; app.go("results"); } }
   };
 
   /* ② 検証結果 */
   var Results = {
+    open: null, by: "new", jump: false, picks: null, MAX: 3, SORT: [["new", "新しい順"], ["mean", "平均順"], ["dd", "落ち込み順"]],
+    all: function (m) { return m.results ? m.results.experiments : []; },
+    /* 選んでいないうちは、新しい2件を選んだことにする */
+    chosen: function (m) {
+      var a = Stats.sort(this.all(m), "new"), p = this.picks || a.slice(0, 2).map(function (x) { return x.run_id; });
+      return a.filter(function (x) { return p.indexOf(x.run_id) >= 0; });
+    },
+    detail: function (x) {
+      var s = x.settings || {}, parts = Fig.ok(x.first_expectancy) && Fig.ok(x.unseen_expectancy);
+      return Run.facts(x) + Run.plot(x) + '<div class="u-mt8"></div>' + Fig.kv("合計", Fig.signed(x.total_pips, 1, " pips")) +
+        (parts ? Fig.kv("前半の平均", Fig.signed(x.first_expectancy, 2) + " " + Ui.sub(x.first_trades + "回")) + Fig.kv("未使用の期間の平均", Fig.signed(x.unseen_expectancy, 2) + " " + Ui.sub(x.unseen_trades + "回")) : "") +
+        Fig.kv("仮説", E(x.strategy || "—")) + Fig.kv("期間", E([x.period, x.data_start && x.data_end ? x.data_start + "〜" + x.data_end : ""].filter(Boolean).join(" ") || "—")) + Fig.kv("実行", E(Invest.shortTime(x.run_at)) + " ・ #" + E(x.run_id)) +
+        Object.keys(s).map(function (k) { return Fig.kv(k, E(s[k])); }).join("");
+    },
     html: function (m) {
-      var r = m.results, a = r ? r.experiments : [];
-      return Ui.row("検証結果", Ui.sub(a.length + " / " + Fig.num(r ? r.total : 0) + "件")) + '<div class="u-mt8"></div>' + (a.map(function (x) {
-        return Ui.card(Ui.row('<span class="name">' + E(x.name || x.strategy) + "</span>", Ui.sub("#" + E(x.run_id))) + Ui.note(E([x.strategy, x.period].filter(Boolean).join(" ・ "))) +
-          '<div class="grid3">' + Fig.cell("期待値/回", Fig.signed(x.expectancy_pips, 2)) + Fig.cell("合計 pips", Fig.signed(x.total_pips, 1)) + Fig.cell("勝率", Fig.pct(x.win_rate)) + "</div>" +
-          '<div class="grid3">' + Fig.cell("取引", Fig.num(x.trades) + "回") + Fig.cell("実行", E(Invest.shortTime(x.run_at))) + "</div>");
-      }).join("") || Ui.card(Ui.empty("なし")));
-    }, on: {}
+      var self = this, a = this.all(m), ids = this.chosen(m).map(function (x) { return x.run_id; });
+      if (!a.length) return Ui.row("検証結果") + '<div class="u-mt8"></div>' + Ui.card(Ui.empty("なし"));
+      return Ui.row("検証結果", Ui.sub(a.length + " / " + Fig.num(m.results.total) + "件")) + '<div class="seg u-mt8 u-mb10" id="rseg">' + Seg.html("act=\"sort\" data-v", this.SORT) + "</div>" + Stats.sort(a, this.by).map(function (x) {
+        var on = self.open === x.run_id, p = ids.indexOf(x.run_id) >= 0;
+        return '<div class="card' + (on ? " on" : "") + '" id="run' + E(x.run_id) + '"><div class="run">' + act("<i>" + Btn.icon("check") + "</i>", "pick", { kind: "raw", cls: "pick", v: x.run_id, attr: ' aria-label="比べる ' + Run.name(x) + '" aria-pressed="' + p + '"' }) +
+          act(Run.line(x), "open", { kind: "raw", cls: "raw", v: x.run_id, attr: ' aria-expanded="' + on + '"' }) + "</div>" + (on ? self.detail(x) : "") + "</div>";
+      }).join("");
+    },
+    dock: function (m) {
+      if (this.all(m).length < 2) return "";
+      var n = this.chosen(m).length;
+      return n < 2 ? act("あと" + (2 - n) + "件選ぶ", "tab", { attr: " disabled" }) : act(n + "件を比べる", "tab", { icon: "chart", v: "compare" });
+    },
+    after: function () {
+      var s = document.getElementById("rseg"); if (s) Seg.set("rseg", "v", this.by);
+      if (this.jump) { this.jump = false; var c = document.getElementById("run" + this.open); if (c) c.scrollIntoView({ block: "center" }); }
+    },
+    on: {
+      sort: function (b, app) { Results.by = b.getAttribute("data-v"); app.render(); },
+      open: function (b, app) { var id = +b.getAttribute("data-v"); Results.open = Results.open === id ? null : id; app.render(); },
+      pick: function (b, app) {
+        var id = +b.getAttribute("data-v"), p = Results.chosen(app.model()).map(function (x) { return x.run_id; });
+        if (p.indexOf(id) >= 0) p = p.filter(function (x) { return x !== id; }); else p = p.slice(-(Results.MAX - 1)).concat([id]);
+        Results.picks = p; app.render();
+      }
+    }
+  };
+
+  /* ②-2 並べて比べる */
+  var Compare = {
+    tab: "results",
+    html: function (m) {
+      var a = Results.chosen(m); if (a.length < 2) return Ui.card(Ui.empty("なし"));
+      function row(name, f, key, any) {
+        var b = key ? Stats.best(a, key) : -1;
+        if (any && !a.some(any)) return null;
+        return [E(name)].concat(a.map(function (x, i) { return i === b ? '<span class="best">' + f(x) + "</span>" : f(x); }));
+      }
+      var rows = [
+        row("判定", Run.mark), row("平均", function (x) { return Fig.signed(x.expectancy_pips, 2); }, "expectancy_pips"),
+        row("回数", function (x) { return Fig.num(x.trades) + (Stats.few(x) && Stats.verdict(x).label !== "回数不足" ? "<br>" + Fig.tag("回数不足", "warn") : ""); }),
+        row("勝率", function (x) { return Fig.pct(x.win_rate); }, "win_rate"), row("落ち込み", function (x) { return Run.drop(x.max_dd_pips); }, "max_dd_pips"),
+        row("合計", function (x) { return Fig.signed(x.total_pips, 1); }, "total_pips"),
+        row("未使用の期間", function (x) { return Fig.signed(x.unseen_trades ? x.unseen_expectancy : null, 2); }, "", function (x) { return x.first_trades && x.unseen_trades; }),
+        row("仮説", function (x) { return E(x.strategy || "—"); }), row("期間", function (x) { return E(x.period || "—"); })
+      ].filter(Boolean).concat(Stats.diff(a).map(function (d) { return [E(d.key)].concat(d.values.map(E)); }));
+      return Ui.row("比べる", Ui.sub(a.length + "件")) + '<div class="u-mt8"></div>' + Ui.card((a.some(function (x) { return Plot.valid(x.curve); }) ? Plot.lines(a.map(function (x) { return x.curve; })) : "") +
+        Fig.table([""].concat(a.map(function (x, i) { return '<i class="key c' + (i + 1) + '"></i>' + Run.name(x); })), rows));
+    },
+    dock: function () { return act("選び直す", "tab", { kind: "sub", icon: "back", v: "results" }); }, on: {}
   };
 
   /* ③ 判断記録 */
   var Journal = {
-    part: "rows", PARTS: [["rows", "記録"], ["mean", "平均"], ["trades", "取引"]],
+    part: "review", PARTS: [["review", "振り返り"], ["rows", "記録"], ["trades", "取引"]], span: "60分後", SPANS: [["15分後", "15分後"], ["60分後", "60分後"]], SHOW: 12, more: false,
+    count: function (x) { return Ui.sub(x.n + "回") + (x.n < Stats.JUDGED ? " " + Fig.tag("回数不足", "warn") : ""); },
+    review: function (m) {
+      var self = this, rows = m.judged, k = this.span, reasons = Stats.byReason(rows, k), hours = Stats.byHour(rows, k);
+      function group(d) { return Stats.mean(rows.filter(function (r) { return r.decision === d; }), k); }
+      var a = group("入る"), b = group("見送る"), sum = m.journal ? m.journal.summary : [];
+      if (!a.n && !b.n) return "";
+      var top = Math.max.apply(null, reasons.map(function (x) { return Math.abs(x.v); })), hTop = Math.max.apply(null, hours.map(function (x) { return Math.max(Math.abs(x.in.v || 0), Math.abs(x.out.v || 0)); }));
+      function tile(name, x) { return '<div class="tile">' + Ui.sub(name) + '<div class="big">' + Fig.signed(x.v, 2) + "</div>" + self.count(x) + "</div>"; }
+      function cell(x) { return x.n ? Fig.signed(x.v, 1) + " " + Ui.sub("(" + x.n + ")") + Plot.bar(x.v, hTop) : "—"; }
+      return '<div class="seg u-mb10" id="jspan">' + Seg.html("act=\"span\" data-v", this.SPANS) + "</div>" +
+        Ui.card('<div class="two">' + tile("入る", a) + tile("見送る", b) + "</div>" + (a.n && b.n ? '<div class="u-mt8"></div>' + Fig.kv("差", Fig.signed(a.v - b.v, 2, " pips")) : "")) +
+        "<h2>理由別</h2>" + Ui.card(Fig.table(["理由", "判断", "回数", "平均"], (this.more ? reasons : reasons.slice(0, this.SHOW)).map(function (x) { return [E(x.reason || "理由なし"), E(x.decision), x.n, Fig.signed(x.v, 1) + Plot.bar(x.v, top)]; }), "wide") +
+          (reasons.length > this.SHOW && !this.more ? act("ほか" + (reasons.length - this.SHOW) + "件", "more", { kind: "sub", size: "sm", cls: "u-w100 u-mt8" }) : "")) +
+        "<h2>時間帯別</h2>" + Ui.card(Fig.table(["時間", "入る", "見送る"], hours.map(function (x) { return [E(x.label), cell(x.in), cell(x.out)]; }))) +
+        (sum.length ? "<h2>全部の平均</h2>" + Ui.card(Fig.table(["判断", "件数", "15分後", "60分後", "最大の含み益", "最大の含み損"], sum.map(function (s) {
+          return [E(s.decision), Fig.num(s.count)].concat(["15分後", "60分後", "最大の含み益", "最大の含み損"].map(function (q) { return Fig.signed(s[q], 2); }));
+        }))) : "");
+    },
     rows: function (m) {
       return (m.journal ? m.journal.rows : []).map(function (r) {
         var e = m.eff(r);
         return Ui.card(Ui.row('<span class="num">' + E(Invest.shortTime(r.time)) + "</span>", "<span>" + judged(e) + "</span>") +
           '<div class="u-mt6">' + side(r.side) + " " + '<span class="num">' + price(r.price) + "</span> " + Ui.sub(E(r.strategy)) + "</div>" + (e.reason ? '<div class="txt">' + E(e.reason) + "</div>" : "") + scores(r.score));
       }).join("");
-    },
-    mean: function (m) {
-      var a = m.journal ? m.journal.summary : [];
-      return a.length ? Ui.card(Fig.table(["判断", "件数", "15分後", "60分後", "最大の含み益", "最大の含み損"], a.map(function (s) {
-        return [E(s.decision), Fig.num(s.count)].concat(["15分後", "60分後", "最大の含み益", "最大の含み損"].map(function (k) { return Fig.signed(s[k], 2); }));
-      }))) : "";
     },
     trades: function (m) {
       var t = m.journal && m.journal.latest_trades; if (!t || !t.rows.length) return "";
@@ -730,22 +1062,23 @@ window.Views = (function () {
           Ui.note('<span class="num">' + price(x.entry) + " → " + price(x.exit) + "</span> ・ " + E(Invest.shortTime(x.exit_time)) + (x.reason ? " ・ " + E(x.reason) : ""), 4));
       }).join(""));
     },
-    html: function (m) {
-      return '<div class="seg u-mb10" id="jseg">' + Seg.html("act=\"part\" data-v", this.PARTS) + "</div>" + (this[this.part](m) || Ui.card(Ui.empty("なし")));
-    },
-    after: function () { Seg.set("jseg", "v", this.part); },
-    on: { part: function (b, app) { Journal.part = b.getAttribute("data-v"); app.render(); } }
+    html: function (m) { return '<div class="seg u-mb10" id="jseg">' + Seg.html("act=\"part\" data-v", this.PARTS) + "</div>" + (this[this.part](m) || Ui.card(Ui.empty("なし"))); },
+    dock: todoDock,
+    after: function () { Seg.set("jseg", "v", this.part); if (document.getElementById("jspan")) Seg.set("jspan", "v", this.span); },
+    on: {
+      part: function (b, app) { Journal.part = b.getAttribute("data-v"); app.render(); }, span: function (b, app) { Journal.span = b.getAttribute("data-v"); app.render(); },
+      more: function (b, app) { Journal.more = true; app.render(); }
+    }
   };
 
   /* ④ 通知の箱 */
   var Notices = {
-    open: "", draft: null,
-    form: function (r, e) {
-      var id = E(r.id), text = this.draft == null ? e.reason : this.draft;
-      function act(label, v, on) { return Btn.html(label, { kind: on ? "" : "sub", icon: on ? "check" : false, attr: 'type="button" data-act="decide" data-v="' + v + '"' }); }
-      return '<div class="u-mt10">' + Ui.sub("理由") + '<textarea id="why" class="u-mt4" rows="2" maxlength="200" aria-label="理由" data-id="' + id + '">' + E(text) + "</textarea></div>" +
-        Ui.btns(act("入る", "入る", e.decision === "入る") + act("見送る", "見送る", e.decision === "見送る")) +
-        Ui.btns(Btn.html("理由だけ保存", { kind: "sub", size: "sm", attr: 'type="button" data-act="keep"' }) + (e.decision ? Btn.html("未記入に戻す", { kind: "warn", size: "sm", attr: 'type="button" data-act="decide" data-v=""' }) : ""));
+    open: "", draft: null, jump: false, lock: 0, WAIT: 700,
+    form: function (r, e, m) {
+      var text = this.draft == null ? e.reason : this.draft, chips = Stats.reasons(m.judged, 6);
+      return '<div class="u-mt10">' + Ui.sub("理由") + '<textarea id="why" class="u-mt4" rows="2" maxlength="200" aria-label="理由" data-id="' + E(r.id) + '">' + E(text) + "</textarea></div>" +
+        (chips.length ? '<div class="chips">' + chips.map(function (c) { return act(E(c), "chip", { kind: "raw", cls: "chip", v: c }); }).join("") + "</div>" : "") +
+        Ui.btns(act("理由だけ保存", "keep", { kind: "sub", size: "sm" }) + (e.decision ? Btn.html("未記入に戻す", { kind: "warn", size: "sm", attr: 'type="button" data-act="decide" data-v=""' }) : ""));
     },
     html: function (m) {
       var self = this;
@@ -753,44 +1086,58 @@ window.Views = (function () {
         var r = m.rowOf(n.id), e = m.eff(r), on = self.open === n.id;
         return Ui.card(Btn.html('<span class="row"><span class="num">' + (m.fresh(n.id) ? Fig.tag("新着", "bad") + " " : "") + E(Invest.shortTime(n.time)) + "</span><span>" + judged(e) + "</span></span>" +
             '<span class="u-mt6 nline">' + side(r.side) + ' <span class="num">' + price(r.price) + "</span> " + Ui.sub(E(r.strategy)) + "</span>" + (!on && e.reason ? '<span class="txt nline">' + E(e.reason) + "</span>" : ""),
-            { kind: "raw", cls: "nhead", icon: false, attr: 'type="button" data-act="open" data-v="' + E(n.id) + '" aria-expanded="' + on + '"' }) +
-          (on ? scores(r.score) + self.form(r, e) : ""));
+            { kind: "raw", cls: "raw nhead", icon: false, attr: 'type="button" data-act="open" data-v="' + E(n.id) + '" aria-expanded="' + on + '"' }) +
+          (on ? scores(r.score) + self.form(r, e, m) : ""), on ? "on" : "");
       }).join("") || Ui.card(Ui.empty("なし"));
     },
+    dock: function (m) {
+      var id = this.open; if (!id || !m.notices || !m.notices.items.some(function (n) { return n.id === id; })) return todoDock(m);
+      var r = m.rowOf(id), d = m.eff(r).decision;
+      function b(v) { return act(v, "decide", { v: v, kind: d && d !== v ? "sub" : "", icon: d === v ? "check" : false }); }
+      return Ui.sub(E(Invest.shortTime(r.time) + " " + r.side)) + Ui.btns(b("見送る") + b("入る"));
+    },
+    after: function () { if (this.jump) { this.jump = false; var o = document.querySelector(".nhead[aria-expanded=true]"); if (o) o.parentNode.scrollIntoView({ block: "center" }); } },
+    show: function (id) { this.open = id || ""; this.draft = null; this.jump = !!id; },
     on: {
       open: function (b, app) { var id = b.getAttribute("data-v"); Notices.open = Notices.open === id ? "" : id; Notices.draft = null; app.render(); },
       decide: function (b, app) { Notices.send(b.getAttribute("data-v"), app); },
-      keep: function (b, app) { Notices.send(null, app); }
+      keep: function (b, app) { Notices.send(null, app); },
+      chip: function (b) { var w = document.getElementById("why"); w.value = Notices.draft = b.getAttribute("data-v"); }
     },
-    send: function (d, app) { var why = document.getElementById("why").value, id = this.open; this.draft = null; app.decide(id, d, why); },
+    /* 未記入だったものを判断したら、次の未記入を開く。続けて押してしまわないよう、開いた直後は受け付けない */
+    send: function (d, app) {
+      if (Date.now() < this.lock) return;
+      var why = document.getElementById("why").value, id = this.open, was = app.model().todo.indexOf(id) >= 0;
+      this.draft = null;
+      if (d && was) { var next = app.model().todo.filter(function (x) { return x !== id; })[0]; this.lock = Date.now() + this.WAIT; this.show(next); }
+      app.decide(id, d, why);
+    },
     input: function (t) { if (t.id === "why") this.draft = t.value; }
   };
 
   /* 設定 */
   var Settings = {
+    LOOK: [["auto", "自動"], ["light", "明るい"], ["dark", "暗い"]],
     html: function (m) {
       return "<h2>ドライブ</h2>" + Ui.card((m.askId ? Ui.sub("クライアント ID") + '<input type="text" id="gcid" class="u-mb10 u-mt4" value="' + E(m.clientId) + '" autocomplete="off" aria-label="クライアント ID">' : "") +
-          Btn.html("読み込む", { icon: "cloud", attr: 'type="button" data-act="load"' }) + '<div class="u-mt8"></div>' + Fig.kv("前回", m.at ? Invest.age(m.now - m.at) : "—") + Fig.kv("未送信の判断", m.outbox + "件")) +
-        '<div class="u-mt40">' + Btn.html("この端末の記録を消す", { kind: "warn", icon: "trash", armLabel: m.outbox ? "未送信 " + m.outbox + "件も消す" : "もう一度押すと消す", attr: 'type="button" data-act="wipe"' }) + "</div>";
+          Fig.kv("前回", m.at ? Invest.age(m.now - m.at) : "—") + Fig.kv("未送信の判断", m.outbox + "件")) +
+        '<h2>配色</h2><div class="seg" id="look">' + Seg.html("act=\"look\" data-v", this.LOOK) + "</div>" +
+        '<div class="gap">' + Btn.html("この端末の記録を消す", { kind: "warn", icon: "trash", armLabel: m.outbox ? "未送信 " + m.outbox + "件も消す" : "もう一度押すと消す", attr: 'type="button" data-act="wipe"' }) + "</div>";
     },
-    on: { wipe: function (b, app) { app.wipe(); } },
+    dock: function () { return act("読み込む", "load", { icon: "cloud" }); },
+    after: function () { Seg.set("look", "v", Theme.get()); },
+    on: { wipe: function (b, app) { app.wipe(); }, look: function (b) { Theme.set(b.getAttribute("data-v")); Settings.after(); } },
     input: function (t, app) { if (t.id === "gcid") app.setClientId(t.value.trim()); }
   };
-  return { home: Home, results: Results, journal: Journal, notices: Notices, set: Settings };
+  return { home: Home, results: Results, compare: Compare, journal: Journal, notices: Notices, set: Settings };
 })();
 </script>
-<style>
-.nhead{display:block;width:100%;background:none;border:0;padding:0;text-align:left}
-.nline{display:block}
-.u-mt40{margin-top:40px}
-.notes{color:var(--warn);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
-</style>
 <!-- /part:Views -->
 <script>
 /* App: 部品をつなぐ本体。どの画面を出すか・いつ読み込むか・押されたときの振り分けだけを持つ */
 (function () {
-  var VER = "202612251304", TABS = [["home", "ホーム", "home"], ["results", "検証結果", "chart"], ["journal", "判断記録", "list"], ["notices", "通知", "bolt"]];
-  var tab = "home", warn = [], fresh = {}, demo = null, toastT = null;
+  var VER = "202612251730", TABS = [["home", "ホーム", "home"], ["results", "検証結果", "chart"], ["journal", "判断記録", "list"], ["notices", "通知", "bolt"]];
+  var tab = "home", warn = [], fresh = {}, demo = null, toastT = null, touched = false, typingT = null;
   function $(id) { return document.getElementById(id); }
   function toast(text, bad) {
     var t = $("toast"); clearTimeout(toastT); t.textContent = text; t.className = "toast" + (bad ? " w" : "");
@@ -811,26 +1158,30 @@ window.Views = (function () {
     m.eff = function (r) { return Invest.judge(r, sent[r.id], !!queued[r.id], pcAt); };
     m.fresh = function (id) { return !!fresh[id] || !seen[id]; };
     m.freshCount = sample ? 0 : items.filter(function (n) { return !seen[n.id]; }).length;
-    m.undecided = rows.reduce(function (n, r) { return n + (m.eff(r).decision ? 0 : 1) - (r.decision ? 0 : 1); }, m.home ? m.home.signals.undecided || 0 : 0);
+    m.judged = rows.map(function (r) { var e = m.eff(r); return { time: r.time, decision: e.decision, reason: e.reason, score: r.score }; });
+    m.todo = items.filter(function (n) { return !m.eff(m.rowOf(n.id)).decision; }).map(function (n) { return n.id; });
+    m.undecided = rows.reduce(function (n, r, i) { return n + (m.judged[i].decision ? 0 : 1) - (r.decision ? 0 : 1); }, m.home ? m.home.signals.undecided || 0 : 0);
     return m;
   }
 
   /* 通知の画面を出したら「見た」ことにする。その場では新着の印を残し、画面を離れたら消える */
   function look(m) {
-    if (tab !== "notices") { fresh = {}; return; }
-    if (m.sample || !m.notices || !m.freshCount) return;
+    if (tab !== "notices") { fresh = {}; return m; }
+    if (m.sample || !m.notices || !m.freshCount) return m;
     m.notices.items.forEach(function (n) { if (m.fresh(n.id)) fresh[n.id] = 1; });
     Store.st.seen = m.notices.items.map(function (n) { return n.id; }); Store.saveState();
+    return model();
   }
   function render() {
-    var v = Views[tab], m = model(); look(m); m = model();
+    var v = Views[tab], m = look(model()), dock = v.dock ? v.dock(m) : "";
     var notes = (Store.usable() ? [] : ["この端末では保存できません"]).concat(warn);
-    $("main").innerHTML = (m.sample ? '<div class="u-mb10">' + Fig.tag("見本", "warn") + "</div>" : "") + (notes.length ? Ui.card('<div class="notes">' + notes.map(Ui.esc).join("<br>") + "</div>") : "") + v.html(m);
-    if (v.after) v.after();
+    $("main").innerHTML = (m.sample ? '<div class="u-mb10">' + Fig.tag("見本", "warn") + "</div>" : "") + (notes.length ? Fig.alert(notes.map(Ui.esc).join("<br>")) : "") + v.html(m);
+    $("dock").innerHTML = dock; Ui.show($("dock"), !!dock); $("app").classList.toggle("docked", !!dock);
     $("nav").innerHTML = TABS.map(function (t) {
-      return Btn.html(t[1] + (t[0] === "notices" && m.freshCount ? '<span class="badge">' + m.freshCount + "</span>" : ""), { kind: "raw", icon: t[2], cls: t[0] === tab ? "on" : "", attr: 'type="button" data-act="tab" data-v="' + t[0] + '"' });
+      return Btn.html(t[1] + (t[0] === "notices" && m.freshCount ? '<span class="badge">' + m.freshCount + "</span>" : ""), { kind: "raw", icon: t[2], cls: t[0] === (v.tab || tab) ? "on" : "", attr: 'type="button" data-act="tab" data-v="' + t[0] + '"' });
     }).join("");
     $("hload").classList.toggle("busy", Courier.busy());
+    if (v.after) v.after();
   }
   /* 裏で読み込んだあとの描き直し。文字を打っている最中は触らない */
   function refresh() { var a = document.activeElement; if (a && a.closest && a.closest("main") && /^(TEXTAREA|INPUT)$/.test(a.tagName)) return; render(); }
@@ -849,31 +1200,46 @@ window.Views = (function () {
   /* d が null のときは、今の判断のまま理由だけ */
   function decide(id, d, why) {
     var m = model(), e = m.eff(m.rowOf(id)), x = Invest.decision(id, d == null ? e.decision : d, why, Date.now()), s = { d: x.body.decision, r: x.body.reason, a: Date.now() };
+    if (document.activeElement) document.activeElement.blur();
     if (m.sample) { var r = m.rowOf(id); r.decision = s.d; r.reason = s.r; render(); return; }
     Store.st.days.sent[id] = s; Store.saveState();
     Store.outbox = Store.outbox.filter(function (y) { return y.id !== id; }).concat([{ id: id, name: x.name, body: x.body }]); Store.saveOutbox();
-    if (document.activeElement) document.activeElement.blur();
     render(); load(true);
   }
   function wipe() { Store.wipe(); warn = []; fresh = {}; demo = null; render(); toast("消しました"); }
 
-  function route() { var h = location.hash.slice(1); tab = Object.prototype.hasOwnProperty.call(Views, h) ? h : "home"; render(); window.scrollTo(0, 0); }
+  function route() {
+    var h = location.hash.slice(1), old = tab; tab = Object.prototype.hasOwnProperty.call(Views, h) ? h : "home";
+    window.scrollTo(0, 0); render();
+    if (old !== tab) { var c = $("main").classList; c.remove("fade"); void $("main").offsetWidth; c.add("fade"); }
+  }
   function go(t) { var h = t === "home" ? "" : "#" + t; if (location.hash === h) route(); else if (h) location.hash = h; else { history.pushState(null, "", location.pathname + location.search); route(); } }
 
-  var app = { render: render, decide: decide, wipe: wipe, setClientId: GAuth.setClientId };
-  var on = { load: function () { load(false); }, tab: function (b) { go(b.getAttribute("data-v")); } };
+  var app = { render: render, model: model, decide: decide, wipe: wipe, go: go, setClientId: GAuth.setClientId };
+  var on = { load: function () { load(false); }, tab: function (b) { go(b.getAttribute("data-v")); }, todo: function () { Views.notices.show(model().todo[0]); go("notices"); } };
   document.addEventListener("click", function (ev) {
-    var b = ev.target.closest ? ev.target.closest("[data-act]") : null; if (!b) return;
+    var b = ev.target.closest ? ev.target.closest("[data-act]") : null; if (!b || b.disabled) return;
     var act = b.getAttribute("data-act"), f = Views[tab].on[act] || on[act]; if (f) f(b, app);
   });
   document.addEventListener("input", function (ev) { if (Views[tab].input) Views[tab].input(ev.target, app); });
+  /* 下の大きなボタンは、押した瞬間に入力欄から抜けない(抜けると位置が動いて押し損ねる) */
+  $("dock").addEventListener("mousedown", function (ev) { ev.preventDefault(); });
+  function typing() { clearTimeout(typingT); typingT = setTimeout(function () { var a = document.activeElement; document.body.classList.toggle("typing", !!a && /^(TEXTAREA|INPUT)$/.test(a.tagName)); }, 60); }
+  document.addEventListener("focusin", typing); document.addEventListener("focusout", typing);
+  document.addEventListener("pointerdown", function () { touched = true; }, { once: true });
   window.addEventListener("hashchange", route); window.addEventListener("popstate", route);
   document.addEventListener("visibilitychange", auto);
   setInterval(function () { auto(); if (!document.hidden && tab === "home") refresh(); }, 60000);
 
   Btn.decorate(); route(); GAuth.preload();
   if (GAuth.native() || DriveBox.ready()) load(true);
-  if ("serviceWorker" in navigator && !GAuth.native()) { try { navigator.serviceWorker.register("sw.js"); } catch (e) {} }
+  /* 控えの画面をすぐ出し、新しい版が届いたら、まだ何も押していないときだけ切り替える(押していたら次に開いたとき) */
+  if ("serviceWorker" in navigator && !GAuth.native()) {
+    try {
+      navigator.serviceWorker.addEventListener("message", function (ev) { if (ev.data && ev.data.ver && ev.data.ver !== VER && !touched) location.reload(); });
+      navigator.serviceWorker.register("sw.js");
+    } catch (e) {}
+  }
 })();
 </script>
 </body>

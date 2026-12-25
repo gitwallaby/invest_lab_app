@@ -1,13 +1,13 @@
 {
   "name": "invest_lab",
   "short_name": "invest_lab",
-  "description": "検証結果と通知の判断を見るアプリ(版 202612251304)",
+  "description": "検証結果と通知の判断を見るアプリ(版 202612251730)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#131722",
-  "theme_color": "#131722",
+  "background_color": "#0f1420",
+  "theme_color": "#0f1420",
   "lang": "ja",
   "icons": [
     {
