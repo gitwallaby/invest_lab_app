@@ -1,0 +1,7 @@
+{
+  "appId": "com.gitwallaby.investlab",
+  "appName": "invest_lab",
+  "webDir": "www",
+  "backgroundColor": "#131722",
+  "plugins": { "SystemBars": { "style": "DARK" } }
+}

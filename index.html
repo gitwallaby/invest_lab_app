@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#131722">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="invest_lab">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>invest_lab 版 202612251304</title>
+<style>
+:root{--bg:#131722;--card:#1e222d;--card2:#262b38;--line:#353c4e;--txt:#e4e7ef;--sub:#9aa3b5;--acc:#7aa2ff;--acc2:#2f5fd8;--ok:#2fb8a9;--warn:#ffb300;--bad:#f26663}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#000;color:var(--txt);font-family:-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif}
+#app{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);padding-bottom:calc(84px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + var(--safe-area-inset-top,env(safe-area-inset-top,0px))) 16px 8px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+header.top h1{font-size:18px;margin:0;flex:1}
+header.top .ver{font-size:10px;color:var(--sub);font-weight:400;margin-left:8px}
+.icbtn{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:10px;width:42px;height:38px;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.icbtn .ic{width:20px;height:20px}
+.icbtn.busy .ic{animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{to{opacity:.25}}
+main{padding:14px 16px}
+h2{font-size:14px;margin:18px 0 8px}
+h2:first-child{margin-top:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sub{color:var(--sub);font-size:12px;line-height:1.5}
+.el{border-top:1px solid var(--line);padding:10px 0}
+.el:first-child{border-top:0;padding-top:0}
+.el:last-child{padding-bottom:0}
+.empty{color:var(--sub);font-size:13px;padding:6px 0}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.msg{font-size:12px;color:var(--ok);min-height:18px;margin-top:6px}
+.msg.w{color:var(--warn)}
+input[type=text],textarea{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:9px 8px;font:inherit;font-size:16px}
+textarea{resize:vertical;min-height:62px;line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer}
+nav.bot{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);z-index:7;padding-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
+nav.bot button{position:relative;background:none;border:0;padding:9px 2px 10px;font-size:11px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:3px}
+nav.bot button.on{color:var(--acc);font-weight:700}
+nav.bot .ic{width:22px;height:22px}
+.badge{position:absolute;top:4px;left:calc(50% + 6px);min-width:17px;height:17px;border-radius:9px;background:var(--bad);color:#1b0606;font-size:11px;font-weight:700;line-height:17px;text-align:center;padding:0 4px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));max-width:380px;width:calc(100% - 40px);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;text-align:center;z-index:9}
+.toast.w{color:var(--warn)}
+</style>
+</head>
+<body>
+<div id="app">
+<header class="top">
+  <h1>invest_lab<span class="ver">版 202612251304</span></h1>
+  <button class="icbtn" type="button" id="hload" data-act="load" aria-label="読み込む" data-ico="cloud"></button>
+  <button class="icbtn" type="button" data-act="tab" data-v="set" aria-label="設定" data-ico="gear"></button>
+</header>
+<main id="main"></main>
+</div>
+<nav class="bot" id="nav"></nav>
+<div class="toast u-hide" id="toast" role="status"></div>
+<!-- part:Ui v202612250204 needs:(共通の色の変数 --bg --card --line --txt --sub --acc --ok --warn --bad) -->
+<style>
+/* Ui の見た目: 余白と幅の共通クラス。インラインの style を手書きせずにこれを付ける。inline style と同じ強さにするため !important */
+.u-mt4{margin-top:4px!important}.u-mt6{margin-top:6px!important}.u-mt8{margin-top:8px!important}.u-mt10{margin-top:10px!important}
+.u-mb6{margin-bottom:6px!important}.u-mb10{margin-bottom:10px!important}
+.u-w100{width:100%!important}
+/* 最初は隠す・出し入れする要素の共通クラス(Ui.show で付け外し)。inline の display と同じ強さにするため !important */
+.u-hide{display:none!important}
+</style>
+<script>
+/* Ui: 全部品とアプリ本体が使う、ごく小さな共通の道具。
+   Ui.esc(文) = HTML 用に記号を置き換える / Ui.note(HTML, 上の余白px) = 補足の1行 / Ui.empty(文) = 「なし」の表示
+   Ui.opt(値, 表示, 選択) = option 1つ(値が null なら value を付けない) / Ui.opts([[値,表示]…], 選択する値) = option の並び
+   Ui.card(中身, 追加クラス) = カード
+   Ui.show(要素, 表示するか) = 表示/非表示の切り替え(class u-hide の付け外し。style の display は使わない)
+   Ui.row(左, 右) = 左に太字・右にボタンなどの行 / Ui.sub(HTML) = 補足の文字(span) / Ui.el(中身) = 区切りの枠 / Ui.btns(中身) = ボタンの横並び */
+window.Ui = (function () {
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function note(h, mt) { return '<div class="sub' + (mt ? " u-mt" + mt : "") + '">' + h + "</div>"; }
+  function empty(t) { return '<div class="empty">' + t + "</div>"; }
+  function opt(v, label, sel) { return "<option" + (v == null ? "" : ' value="' + esc(v) + '"') + (sel ? " selected" : "") + ">" + esc(label) + "</option>"; }
+  function opts(list, selVal) { return list.map(function (x) { return opt(x[0], x[1], selVal !== undefined && String(x[0]) === String(selVal)); }).join(""); }
+  function card(h, cls) { return '<div class="card' + (cls ? " " + cls : "") + '">' + h + "</div>"; }
+  function show(el, on) { el.classList.toggle("u-hide", !on); }
+  function row(left, right) { return '<div class="row"><b>' + left + "</b>" + (right || "") + "</div>"; }
+  function sub(h) { return '<span class="sub">' + h + "</span>"; }
+  function el(h) { return '<div class="el">' + h + "</div>"; }
+  function btns(h) { return '<div class="btns">' + h + "</div>"; }
+  return { esc: esc, note: note, empty: empty, opt: opt, opts: opts, card: card, show: show, row: row, sub: sub, el: el, btns: btns };
+})();
+</script>
+<!-- /part:Ui -->
+<!-- part:Btn v202612250204 needs:Ui -->
+<style>
+/* Btn の見た目: ボタンは3種類(主=塗りつぶし・副=枠だけ・注意=赤い枠)×2つの大きさ(普通・小) */
+.btn{background:var(--acc);color:#0b0d24;border:0;border-radius:12px;padding:12px 14px;font-weight:700;font-size:14px;width:100%;display:block;text-align:center;text-decoration:none;cursor:pointer;transition:background .2s ease,color .2s ease,border-color .2s ease,transform .12s ease}
+.btn:active{transform:scale(.97)}
+.ic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn .ic{vertical-align:-.2em;margin-right:.4em}
+.btn.sub{background:transparent;border:1px solid var(--line);color:var(--txt);font-weight:500}
+.btn.warn{background:transparent;border:1px solid var(--bad);color:#ffb3b3;font-weight:500;position:relative;overflow:hidden}
+.btn.sm{width:auto;padding:7px 12px;font-size:12px;border-radius:10px;display:inline-block}
+.btns .btn.sm{width:100%}
+.btn.warn.arm{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.warn.arm::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,.85);animation:btn-count 3s linear forwards}
+@keyframes btn-count{to{width:0}}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}.btn:active{transform:none}.btn.warn.arm::after{animation:none}}
+</style>
+<script>
+/* Btn: ボタンの部品。種類は3つ(main=主・sub=副・warn=注意)、大きさは2つ(普通・sm=小)。
+   使い方: Btn.html(ラベル, {kind, size, tag, attr(属性の文字列), cls(足すクラス), armLabel, icon}) でボタンの文字列を作る。
+   kind:"raw" は「btn」の見た目を付けない(クラスは cls だけ。カレンダーの日・一覧の1行・切り替えボタン用)。style は受け付けない(余白は Ui の u- クラスを cls に)。
+   注意(warn)は2回押し: 1回目で赤く塗りつぶして3秒数え、そのあいだにもう一度押すと本来の動きが走る(3秒たつと元に戻る)。
+   2回押しは文書全体で1つだけ待つ(別の注意ボタンを押すと前のは戻る) */
+window.Btn = (function () {
+  var armed = null, armT = null;
+  /* アイコン: ラベルの左に出す小さな線の絵(24x24 の線画)。Btn.html の icon に名前を渡す。ラベルが下の AUTO にあれば自動で付く(icon:false で付けない)。
+     本文の HTML に書いたボタンや下のタブは data-ico="名前" を付けておき、Btn.decorate() で絵を足す */
+  var ICONS = {
+    cloud: "M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 8.7 4.5 4.5 0 0 0 7 18z", plus: "M12 5v14M5 12h14", trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6", check: "M5 12.5l4.5 4.5L19 7", x: "M6 6l12 12M18 6L6 18",
+    play: "M8 5l11 7-11 7z", stop: "M6 6h12v12H6z", pause: "M9 5v14M15 5v14", skip: "M5 5l10 7-10 7zM19 5v14",
+    copy: "M9 9h10v11H9zM5 15V4h10", up: "M12 19V5M6 11l6-6 6 6", down: "M12 5v14M6 13l6 6 6-6", branch: "M5 12h6l3-6h5M11 12l3 6h5",
+    download: "M12 4v11M7 11l5 5 5-5M5 20h14", upload: "M12 16V5M7 9l5-5 5 5M5 20h14", file: "M7 3h7l4 4v14H7zM14 3v4h4", back: "M15 5l-7 7 7 7",
+    flow: "M6 4h12v4H6zM6 16h12v4H6zM12 8v8", ext: "M14 4h6v6M20 4l-9 9M18 14v6H4V6h6", list: "M5 7h14M5 12h14M5 17h9", ai: "M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z",
+    home: "M4 11l8-7 8 7M6 10v10h12V10", cal: "M4 6h16v14H4zM4 10h16M9 3v4M15 3v4", bolt: "M13 3L5 14h6l-1 7 8-11h-6z", chart: "M5 20V11M11 20V4M17 20v-6M3 20h18",
+    gear: "M12 9a3 3 0 100 6 3 3 0 000-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1",
+    data: "M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"
+  };
+  var AUTO = { "足す": "plus", "要素を足す": "plus", "箱を足す": "plus", "流れを足す": "plus", "消す": "trash", "全部消す": "trash", "できた": "check", "適用": "check", "確認": "check",
+    "やめる": "x", "閉じる": "x", "選ぶ": "file", "コピー": "copy", "分岐": "branch" };
+  function icon(n) { return ICONS[n] ? '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICONS[n] + '"/></svg>' : ""; }
+  function decorate(root) {
+    Array.prototype.forEach.call((root || document).querySelectorAll("[data-ico]"), function (b) {
+      if (!b.querySelector(".ic")) b.insertAdjacentHTML("afterbegin", icon(b.getAttribute("data-ico")));
+    });
+  }
+  function cls(kind, size, extra) {
+    if (kind === "raw") return extra || "";
+    return "btn" + (size === "sm" ? " sm" : "") + (kind === "sub" ? " sub" : kind === "warn" ? " warn" : "") + (extra ? " " + extra : "");
+  }
+  function html(label, o) {
+    o = o || {};
+    var tag = o.tag || "button", c = cls(o.kind, o.size, o.cls), a = c ? ' class="' + c + '"' : "";
+    if (o.kind === "warn") { a += " data-warn"; if (o.armLabel) a += ' data-arm-label="' + Ui.esc(o.armLabel) + '"'; }
+    if (o.attr) a += " " + o.attr;
+    return "<" + tag + a + ">" + (o.icon === false ? "" : icon(o.icon || AUTO[label])) + label + "</" + tag + ">";
+  }
+  function disarm() {
+    if (armed) { armed.classList.remove("arm"); if (armed._lab != null) { armed.innerHTML = armed._lab; armed._lab = null; } }
+    armed = null; clearTimeout(armT);
+  }
+  function arm(b) {
+    disarm(); armed = b; b._lab = null;
+    var al = b.getAttribute("data-arm-label");
+    if (al) { b._lab = b.innerHTML; b.textContent = al; }
+    b.classList.add("arm"); armT = setTimeout(disarm, 3000);
+  }
+  document.addEventListener("click", function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest("[data-warn]") : null;
+    if (!b || b.disabled) return;
+    if (armed === b) { disarm(); return; }
+    ev.stopPropagation(); ev.preventDefault(); arm(b);
+  }, true);
+  return { html: html, cls: cls, icon: icon, decorate: decorate, disarm: disarm, armed: function () { return armed; } };
+})();
+</script>
+<!-- /part:Btn -->
+<!-- part:Seg v202612250204 needs:Ui,Btn -->
+<style>
+/* Seg の見た目: 横に並べて1つ選ぶボタン(選んだものに class "on") */
+.seg{display:flex;gap:6px}
+.seg button{flex:1;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 4px;font-size:14px;transition:background .2s ease,border-color .2s ease,color .2s ease}
+.seg button.on{background:var(--acc2);border-color:var(--acc2);color:#fff}
+@media (prefers-reduced-motion:reduce){.seg button{transition:none}}
+</style>
+<script>
+/* Seg: 「どれか1つを選ぶ」横並びボタンの部品(Btn が先に読み込まれていること)。
+   Seg.mount(入れ物の id, キー, [[値, 表示]…]) = 入れ物にボタンを並べる(ボタンは data-キー="値")
+   Seg.set(入れ物の id, キー, 値) = その値のボタンだけ on にする(値は文字として比べる。合うものが無ければ全部オフ) / Seg.nums(n) = [[1,1]…[n,n]] */
+window.Seg = (function () {
+  function html(key, items) {
+    return items.map(function (x) { return Btn.html(String(x[1]), { kind: "raw", icon: false, attr: "data-" + key + '="' + Ui.esc(x[0]) + '"' }); }).join("");
+  }
+  function mount(id, key, items) { document.getElementById(id).innerHTML = html(key, items); }
+  function set(id, key, val) {
+    Array.prototype.forEach.call(document.getElementById(id).children, function (bt) { bt.className = bt.getAttribute("data-" + key) === String(val) ? "on" : ""; });
+  }
+  function nums(n) { var o = []; for (var i = 1; i <= n; i++) o.push([i, i]); return o; }
+  return { html: html, mount: mount, set: set, nums: nums };
+})();
+</script>
+<!-- /part:Seg -->
+<!-- part:GAuth v202612250204 needs:(なし) -->
+<script>
+/* GAuth: Google の許可(トークン)を取る部品。ブラウザでは Google のログイン小窓(Google Identity Services)、
+   アプリ(Android)では端末の許可画面(プラグイン AcAuth / BmAuth)を使う。秘密の値はページに書かない(クライアント ID は秘密ではない)。
+   GAuth.ok() = 使えるか / GAuth.native() = アプリの中か / GAuth.clientId() / GAuth.ownId() / GAuth.setClientId(文字)
+   GAuth.token(権限の配列) = Promise<トークン>。配列の1つ目は必須、2つ目以降は断られてもよい。ブラウザではボタンを押した流れの中で呼ぶ
+   GAuth.cached(権限の配列) = 期限内のトークン(無ければ "") / GAuth.granted(権限) / GAuth.api(トークン, URL, fetch の指定) = Promise<Response>
+   クライアント ID は、この端末で入れた値 → 同じ住所のロジックチャートの設定(rp_set の gcid) の順で使う */
+window.GAuth = (function () {
+  var ID_KEY = "gauth_client_id", TOK_KEY = "gauth_tokens", gisP = null, got = {};
+  function native() { try { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()); } catch (e) { return false; } }
+  function plugin() { var p = (window.Capacitor && Capacitor.Plugins) || {}; return p.AcAuth || p.BmAuth || null; }
+  function ownId() { try { return localStorage.getItem(ID_KEY) || ""; } catch (e) { return ""; } }
+  function sharedId() { try { var o = JSON.parse(localStorage.getItem("rp_set") || "null"); return (o && typeof o.gcid === "string" && o.gcid) || ""; } catch (e) { return ""; } }
+  function clientId() { return ownId() || sharedId(); }
+  function setClientId(v) { try { if (v) localStorage.setItem(ID_KEY, v); else localStorage.removeItem(ID_KEY); } catch (e) {} clear(); if (v) preload(); }
+  function ok() { return native() ? !!plugin() : !!clientId(); }
+  function all() { try { return JSON.parse(sessionStorage.getItem(TOK_KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function store(o) { try { sessionStorage.setItem(TOK_KEY, JSON.stringify(o)); } catch (e) {} }
+  function clear() { got = {}; store({}); }
+  function entry(scopes) { var x = got[scopes.join(" ")] || all()[scopes.join(" ")]; return x && Date.now() < x.e - 60000 ? x : null; }
+  function cached(scopes) { var x = entry(scopes); return x ? x.t : ""; }
+  function granted(scope) { var m = all(); return Object.keys(m).concat(Object.keys(got)).some(function (k) { var x = got[k] || m[k]; return x && x.g.indexOf(scope) >= 0; }); }
+  function keep(scopes, tok, sec, g) { var x = { t: tok, e: Date.now() + (+sec || 3000) * 1000, g: g }, m = all(); got[scopes.join(" ")] = x; m[scopes.join(" ")] = x; store(m); return tok; }
+  function load() {
+    if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
+    if (!gisP) gisP = new Promise(function (res, rej) {
+      var x = document.createElement("script"); x.src = "https://accounts.google.com/gsi/client"; x.async = true;
+      x.onload = function () { res(); }; x.onerror = function () { gisP = null; x.remove(); rej(new Error("Google のログイン部品を読み込めません(ネット接続か、ブラウザの保護機能を確認)")); };
+      document.head.appendChild(x);
+    });
+    return gisP;
+  }
+  function preload() { if (!native() && clientId()) load().catch(function () {}); }
+  function token(scopes) {
+    var c = cached(scopes); if (c) return Promise.resolve(c);
+    if (native()) {
+      var p = plugin(); if (!p) return Promise.reject(new Error("このアプリには Google の許可の部品がありません"));
+      return p.authorize({ scopes: scopes }).then(function (r) { return keep(scopes, r.accessToken, 3000, scopes.slice()); });
+    }
+    if (!clientId()) return Promise.reject(new Error("クライアント ID がありません"));
+    return new Promise(function (res, rej) {
+      function ask() {
+        try {
+          google.accounts.oauth2.initTokenClient({
+            client_id: clientId(), scope: scopes.join(" "), include_granted_scopes: false,
+            callback: function (r) {
+              if (r.error) { var er = new Error(r.error === "access_denied" ? "許可されませんでした" : (r.error_description || r.error)); er.code = r.error; rej(er); return; }
+              var g = scopes.filter(function (s) { try { return google.accounts.oauth2.hasGrantedAllScopes(r, s); } catch (e) { return true; } });
+              if (g.indexOf(scopes[0]) < 0) { var e2 = new Error("必要な許可のチェックが外れています"); e2.code = "access_denied"; rej(e2); return; }
+              res(keep(scopes, r.access_token, r.expires_in, g));
+            },
+            error_callback: function (e) { rej(new Error("ログインの小窓が開かないか、閉じられました(" + ((e && e.type) || "") + ")")); }
+          }).requestAccessToken({ prompt: "" });
+        } catch (e) { rej(e); }
+      }
+      if (window.google && google.accounts && google.accounts.oauth2) ask(); else load().then(ask, rej);
+    });
+  }
+  function api(tok, url, opt) {
+    return fetch(url, Object.assign({}, opt, { headers: Object.assign({ Authorization: "Bearer " + tok }, (opt && opt.headers) || {}) })).then(function (r) {
+      if (r.ok) return r;
+      return r.text().catch(function () { return ""; }).then(function (t) {
+        if (r.status === 401) clear();
+        var m = ""; try { m = JSON.parse(t).error.message || ""; } catch (e) { m = t; }
+        var er = new Error("Google の応答エラー " + r.status + " " + String(m).slice(0, 160)); er.status = r.status; throw er;
+      });
+    });
+  }
+  return { ok: ok, native: native, clientId: clientId, ownId: ownId, sharedId: sharedId, setClientId: setClientId, token: token, cached: cached, granted: granted, api: api, preload: preload, clear: clear };
+})();
+</script>
+<!-- /part:GAuth -->
+<!-- part:DriveSync v202612250204 needs:GAuth -->
+<script>
+/* DriveSync: 記録を Google ドライブの固定名ファイルと混ぜ合わせる部品(アプリを選ばない)。
+   記録の形は { days: {日付: {欄: 値}}, そのほかの欄… , mt: {d: {"日付|欄": 直した時刻}, s: {欄: 直した時刻}} }。
+   DriveSync.stamps(state) = mt を用意する / DriveSync.snap(state, 欄の名前の配列) = 比べる用の控え
+   DriveSync.track(state, 欄, 控え) = 控えから変わった所に今の時刻を付けて、新しい控えを返す(保存のたびに呼ぶ)
+   DriveSync.merge(手元, 相手, 欄) = 直した時刻が新しい方を欄ごとに取り込む(戻り値=取り込んだ数)
+   DriveSync.sync({folder, file, backup, app, data(), apply(相手の記録)→数, extra:[ファイル名…]}) = Promise<{merged, others, wrote, extra, readOk}>
+   書くのは、このアプリ自身が作ったファイルだけ。上書きの前に、直前の中身を backup の名前で残す */
+window.DriveSync = (function () {
+  var OWN = "https://www.googleapis.com/auth/drive.file", READ = "https://www.googleapis.com/auth/drive.readonly";
+  var API = "https://www.googleapis.com/drive/v3/files", UP = "https://www.googleapis.com/upload/drive/v3/files", FOLDER = "application/vnd.google-apps.folder";
+  var OFF_KEY = "drivesync_read_off";
+  function copy(x) { return x === undefined ? x : JSON.parse(JSON.stringify(x)); }
+  function str(x) { return JSON.stringify(x === undefined ? null : x); }
+  function blank(x) { return x == null || x === 0 || x === "" || (Array.isArray(x) && !x.length); }
+  function stamps(s) { if (!s.mt || typeof s.mt !== "object") s.mt = {}; if (!s.mt.d || typeof s.mt.d !== "object") s.mt.d = {}; if (!s.mt.s || typeof s.mt.s !== "object") s.mt.s = {}; return s.mt; }
+  function snap(state, names) {
+    var o = { d: {}, s: {} };
+    Object.keys(state.days || {}).forEach(function (date) { var day = state.days[date]; Object.keys(day).forEach(function (f) { if (!blank(day[f])) o.d[date + "|" + f] = str(day[f]); }); });
+    names.forEach(function (n) { o.s[n] = str(state[n]); });
+    return o;
+  }
+  function track(state, names, prev) {
+    var now = snap(state, names), mt = stamps(state), t = Date.now();
+    if (prev) {
+      Object.keys(now.d).forEach(function (k) { if (now.d[k] !== prev.d[k]) mt.d[k] = t; });
+      Object.keys(prev.d).forEach(function (k) { if (!(k in now.d)) mt.d[k] = t; });
+      names.forEach(function (n) { if (now.s[n] !== prev.s[n]) mt.s[n] = t; });
+    }
+    return now;
+  }
+  function merge(local, remote, names) {
+    var n = 0, lm = stamps(local), rm = { d: (remote.mt && remote.mt.d) || {}, s: (remote.mt && remote.mt.s) || {} }, rd = remote.days || {};
+    Object.keys(rd).forEach(function (date) {
+      var b = rd[date]; if (!b || typeof b !== "object") return;
+      var a = local.days[date] || (local.days[date] = {});
+      var fs = Object.keys(b); Object.keys(a).forEach(function (f) { if (fs.indexOf(f) < 0) fs.push(f); });
+      fs.forEach(function (f) {
+        var k = date + "|" + f, lt = lm.d[k] || 0, rt = rm.d[k] || 0;
+        if (str(a[f]) === str(b[f])) { if (rt > lt) lm.d[k] = rt; return; }
+        if (b[f] === undefined) return;
+        if (rt > lt || (rt === lt && blank(a[f]) && !blank(b[f])) || a[f] === undefined) { if (!(blank(a[f]) && blank(b[f]))) n++; a[f] = copy(b[f]); if (rt) lm.d[k] = rt; }
+      });
+    });
+    names.forEach(function (name) {
+      if (remote[name] === undefined) return;
+      var lt = lm.s[name] || 0, rt = rm.s[name] || 0;
+      if (str(local[name]) === str(remote[name])) { if (rt > lt) lm.s[name] = rt; return; }
+      if (rt > lt) { local[name] = copy(remote[name]); lm.s[name] = rt; n++; }
+    });
+    return n;
+  }
+  function readOff() { try { return localStorage.getItem(OFF_KEY) === "1"; } catch (e) { return false; } }
+  /* 書く許可(このアプリのファイル)と、読む許可(ほかの端末・道具が作ったファイル)。読む許可は断られてもよい */
+  function tokens() {
+    if (GAuth.native()) {
+      return GAuth.token([OWN]).then(function (w) {
+        if (readOff()) return { w: w, r: "" };
+        return GAuth.token([READ]).then(function (r) { return { w: w, r: r }; }, function () { return { w: w, r: "" }; });
+      });
+    }
+    var want = readOff() ? [OWN] : [OWN, READ];
+    return GAuth.token(want).then(function (t) { return { w: t, r: want.length > 1 && GAuth.granted(READ) ? t : "" }; }, function (e) {
+      if (e.code === "access_denied" && !readOff()) { try { localStorage.setItem(OFF_KEY, "1"); } catch (x) {} e.message = "許可されませんでした。もう一度押すと、読む許可なしで同期します"; }
+      throw e;
+    });
+  }
+  function q(s) { return "'" + String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'"; }
+  function list(tok, query) {
+    return GAuth.api(tok, API + "?spaces=drive&pageSize=30&orderBy=modifiedTime%20desc&fields=files(id,name,modifiedTime,isAppAuthorized)&q=" + encodeURIComponent(query + " and trashed=false")).then(function (r) { return r.json(); }).then(function (j) { return j.files || []; });
+  }
+  function mine(fs) { return fs.filter(function (f) { return f.isAppAuthorized !== false; })[0] || null; }
+  function read(tok, id) { return GAuth.api(tok, API + "/" + id + "?alt=media").then(function (r) { return r.json(); }); }
+  function create(tok, name, parent, body) {
+    var bd = "driveSyncBoundary" + Date.now(), meta = JSON.stringify({ name: name, parents: [parent], mimeType: "application/json" });
+    return GAuth.api(tok, UP + "?uploadType=multipart&fields=id", { method: "POST", headers: { "Content-Type": "multipart/related; boundary=" + bd },
+      body: "--" + bd + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + meta + "\r\n--" + bd + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + body + "\r\n--" + bd + "--" });
+  }
+  function write(tok, id, body) { return GAuth.api(tok, UP + "/" + id + "?uploadType=media", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: body }); }
+  function putNamed(tok, folder, name, body) {
+    return list(tok, "name=" + q(name) + " and " + q(folder) + " in parents").then(function (fs) { var f = mine(fs); return f ? write(tok, f.id, body) : create(tok, name, folder, body); });
+  }
+  function folderId(tok, name) {
+    return list(tok, "name=" + q(name) + " and mimeType=" + q(FOLDER)).then(function (fs) {
+      var f = mine(fs); if (f) return f.id;
+      return GAuth.api(tok, API + "?fields=id", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: name, mimeType: FOLDER }) }).then(function (r) { return r.json(); }).then(function (j) { return j.id; });
+    });
+  }
+  /* 同じ名前のファイルをドライブ全体から全部読む(読めないもの・形が違うものは飛ばす) */
+  function readAll(tok, name, skipId) {
+    return list(tok, "name=" + q(name)).then(function (fs) {
+      return Promise.all(fs.filter(function (f) { return f.id !== skipId; }).map(function (f) { return read(tok, f.id).catch(function () { return null; }); }));
+    }).then(function (a) { return a.filter(Boolean); });
+  }
+  function sync(o) {
+    return tokens().then(function (t) {
+      var res = { merged: 0, others: 0, wrote: false, extra: {}, readOk: !!t.r }, fid = "", ownFile = null, old = null;
+      return folderId(t.w, o.folder).then(function (id) { fid = id; return list(t.w, "name=" + q(o.file) + " and " + q(fid) + " in parents"); })
+        .then(function (fs) { ownFile = mine(fs); return ownFile ? read(t.w, ownFile.id) : null; })
+        .then(function (remote) {
+          if (remote) { if (remote.app !== o.app) throw new Error("「" + o.file + "」の中身が、このアプリのものではありません"); old = remote; res.merged += o.apply(remote); }
+          return t.r ? readAll(t.r, o.file, ownFile && ownFile.id) : [];
+        })
+        .then(function (others) {
+          others.forEach(function (x) { if (x && x.app === o.app) { res.others++; res.merged += o.apply(x); } });
+          var next = o.data(), a = copy(next), b = copy(old); if (a) delete a.made; if (b) delete b.made;
+          if (old && str(a) === str(b)) return null;
+          res.wrote = true;
+          var body = JSON.stringify(next);
+          if (!ownFile) return create(t.w, o.file, fid, body);
+          return putNamed(t.w, fid, o.backup, JSON.stringify(old)).then(function () { return write(t.w, ownFile.id, body); });
+        })
+        .then(function () {
+          return Promise.all((o.extra || []).map(function (name) {
+            return readAll(t.r || t.w, name).then(function (a) {
+              a.sort(function (x, y) { return (Date.parse(y.updated) || 0) - (Date.parse(x.updated) || 0); });
+              if (a[0]) res.extra[name] = a[0];
+            }).catch(function () {});
+          }));
+        })
+        .then(function () { return res; });
+    });
+  }
+  return { sync: sync, stamps: stamps, snap: snap, track: track, merge: merge };
+})();
+</script>
+<!-- /part:DriveSync -->
+<!-- part:Fig v202612251304 needs:Ui -->
+<style>
+/* Fig の見た目: 印・数字・項目の行・表 */
+.tag{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--sub);white-space:nowrap}
+.tag.ok{border-color:var(--ok);color:var(--ok)}.tag.warn{border-color:var(--warn);color:var(--warn)}.tag.bad{border-color:var(--bad);color:var(--bad)}.tag.acc{border-color:var(--acc);color:var(--acc)}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.num{font-variant-numeric:tabular-nums}
+.big{font-size:26px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:5px 0}
+.kv>span:first-child{color:var(--sub);flex:none}
+.kv>span:last-child{text-align:right;overflow-wrap:anywhere;min-width:0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.grid3 .sub{display:block}
+.name{font-weight:700;font-size:14px;overflow-wrap:anywhere;min-width:0}
+.txt{font-size:13px;line-height:1.5;overflow-wrap:anywhere;margin-top:4px}
+table.tb{width:100%;border-collapse:collapse;font-size:12px}
+.tb th{color:var(--sub);font-weight:500;text-align:right;padding:4px 3px;vertical-align:bottom}
+.tb td{text-align:right;padding:7px 3px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.tb th:first-child,.tb td:first-child{text-align:left}
+</style>
+<script>
+/* Fig: 数字と印の見せ方だけを受け持つ部品(どのアプリの値かは知らない)。
+   Fig.num(値, 小数の桁) / Fig.signed(値, 桁, 単位) = 正負で色 / Fig.pct(0〜1) / Fig.tag(文, 種類 ok|warn|bad|acc) / Fig.kv(名前, HTML)
+   Fig.cell(名前, HTML) = 名前つきの数字 / Fig.table(見出しの配列, 行(HTML の配列)の配列) */
+window.Fig = (function () {
+  function ok(v) { return typeof v === "number" && isFinite(v); }
+  function num(v, d) { return ok(v) ? v.toFixed(d == null ? 0 : d) : "—"; }
+  function signed(v, d, unit) {
+    if (!ok(v)) return "—";
+    var t = Math.abs(v).toFixed(d), zero = +t === 0;
+    return '<span class="num ' + (zero ? "" : v > 0 ? "pos" : "neg") + '">' + (zero ? "" : v > 0 ? "+" : "−") + t + (unit || "") + "</span>";
+  }
+  function pct(v) { return ok(v) ? (v * 100).toFixed(1) + "%" : "—"; }
+  function tag(t, kind) { return '<span class="tag' + (kind ? " " + kind : "") + '">' + Ui.esc(t) + "</span>"; }
+  function kv(k, h) { return '<div class="kv"><span>' + Ui.esc(k) + "</span><span>" + h + "</span></div>"; }
+  function cell(k, h) { return "<div>" + Ui.sub(Ui.esc(k)) + '<span class="num">' + h + "</span></div>"; }
+  function table(head, rows) {
+    return '<table class="tb"><thead><tr>' + head.map(function (x) { return "<th>" + Ui.esc(x) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+      rows.map(function (r) { return "<tr>" + r.map(function (c) { return "<td>" + c + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table>";
+  }
+  return { num: num, signed: signed, pct: pct, tag: tag, kv: kv, cell: cell, table: table };
+})();
+</script>
+<!-- /part:Fig -->
+<!-- part:DriveBox v202612251304 needs:GAuth -->
+<script>
+/* DriveBox: Google ドライブの「ほかの道具が作ったファイルを読む」「新しいファイルを置く」だけの部品(アプリを選ばない)。
+   DriveBox.ready() = 画面を出さずに使えるか / DriveBox.tokens() = Promise<{own, read}>(ブラウザではボタンを押した流れで呼ぶ)
+   DriveBox.find(read, フォルダ名, [ファイル名…]) = Promise<{folder: 見つかったか, files: {名前: [{id, modifiedTime}(新しい順)…]}}>
+   DriveBox.json(トークン, id) = Promise<中身> / DriveBox.folder(own, [マイドライブ直下からの道順…]) = Promise<id>(無ければ作る)
+   DriveBox.put(own, フォルダid, 名前, 中身) = 新しい JSON ファイルを作る。すでにあるファイルは書き換えない・消さない */
+window.DriveBox = (function () {
+  var OWN = "https://www.googleapis.com/auth/drive.file", READ = "https://www.googleapis.com/auth/drive.readonly";
+  var API = "https://www.googleapis.com/drive/v3/files", UP = "https://www.googleapis.com/upload/drive/v3/files", FOLDER = "application/vnd.google-apps.folder";
+  function ready() { return GAuth.native() ? !!(GAuth.cached([OWN]) && GAuth.cached([READ])) : !!GAuth.cached([OWN, READ]); }
+  function tokens() {
+    if (GAuth.native()) return GAuth.token([OWN]).then(function (w) { return GAuth.token([READ]).then(function (r) { return { own: w, read: r }; }); });
+    return GAuth.token([OWN, READ]).then(function (t) {
+      if (GAuth.granted(READ)) return { own: t, read: t };
+      GAuth.clear(); throw new Error("ドライブを読む許可のチェックが外れています");
+    });
+  }
+  function q(s) { return "'" + String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'"; }
+  function list(tok, query, order) {
+    return GAuth.api(tok, API + "?spaces=drive&pageSize=100&orderBy=" + encodeURIComponent(order) + "&fields=" + encodeURIComponent("files(id,name,modifiedTime,isAppAuthorized)") + "&q=" + encodeURIComponent(query + " and trashed=false"))
+      .then(function (r) { return r.json(); }).then(function (j) { return j.files || []; });
+  }
+  function find(tok, folderName, names) {
+    var out = { folder: false, files: {} };
+    return list(tok, "name=" + q(folderName) + " and mimeType=" + q(FOLDER), "modifiedTime desc").then(function (ds) {
+      if (!ds.length) return out;
+      out.folder = true;
+      return list(tok, "(" + ds.slice(0, 10).map(function (d) { return q(d.id) + " in parents"; }).join(" or ") + ") and (" + names.map(function (n) { return "name=" + q(n); }).join(" or ") + ")", "modifiedTime desc").then(function (fs) {
+        fs.forEach(function (f) { (out.files[f.name] = out.files[f.name] || []).push({ id: f.id, modifiedTime: f.modifiedTime }); });
+        return out;
+      });
+    });
+  }
+  function json(tok, id) { return GAuth.api(tok, API + "/" + encodeURIComponent(id) + "?alt=media").then(function (r) { return r.json(); }); }
+  function folder(tok, path) {
+    return path.reduce(function (p, name) {
+      return p.then(function (parent) {
+        return list(tok, "name=" + q(name) + " and mimeType=" + q(FOLDER) + " and " + q(parent) + " in parents", "createdTime").then(function (fs) {
+          var f = fs.filter(function (x) { return x.isAppAuthorized !== false; })[0]; if (f) return f.id;
+          return GAuth.api(tok, API + "?fields=id", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: name, mimeType: FOLDER, parents: [parent] }) })
+            .then(function (r) { return r.json(); }).then(function (j) { return j.id; });
+        });
+      });
+    }, Promise.resolve("root"));
+  }
+  function put(tok, parent, name, body) {
+    var bd = "driveBoxBoundary" + Date.now(), type = "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n";
+    return GAuth.api(tok, UP + "?uploadType=multipart&fields=id", { method: "POST", headers: { "Content-Type": "multipart/related; boundary=" + bd },
+      body: "--" + bd + type + JSON.stringify({ name: name, parents: [parent], mimeType: "application/json" }) + "\r\n--" + bd + type + JSON.stringify(body) + "\r\n--" + bd + "--" });
+  }
+  return { ready: ready, tokens: tokens, find: find, json: json, folder: folder, put: put };
+})();
+</script>
+<!-- /part:DriveBox -->
+<!-- part:Invest v202612251304 needs:(なし) -->
+<script>
+/* Invest: PC の書き出し(invest_lab.* の JSON)の決まりごとだけを知っている部品。画面・通信・保存は持たない。
+   Invest.KINDS = 読む4種類 / Invest.file(種類) = ファイル名 / Invest.valid(種類, 中身) = 形が合うか
+   Invest.jst("YYYY-MM-DD HH:MM") = 時刻(ミリ秒、読めなければ NaN) / Invest.age(ミリ秒) = 「3分前」 / Invest.shortTime(文) = 年なしの表示
+   Invest.parts(通知の id) = {time, side, strategy} / Invest.reason(文) = PC の道具と同じ整え方(空白を1つに・200字まで)
+   Invest.judge(PC の行, 送った判断, 未送信か, PC の最後の書き出し) = {decision, reason, state: ""|"queue"|"wait"|"lost"}
+   Invest.decision(id, 判断, 理由, 今) = {name, body} 書き戻しのファイル1件 */
+window.Invest = (function () {
+  var KINDS = ["home", "results", "journal", "notices"], LATE = 30 * 60000;
+  function file(k) { return k + ".json"; }
+  function arr(x) { return Array.isArray(x) && x.every(function (y) { return y && typeof y === "object"; }); }
+  function obj(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
+  var SHAPE = {
+    home: function (o) { return obj(o.data) && obj(o.watch) && obj(o.signals); },
+    results: function (o) { return arr(o.experiments); },
+    journal: function (o) { return arr(o.rows) && arr(o.summary) && (!o.latest_trades || arr(o.latest_trades.rows)); },
+    notices: function (o) { return arr(o.items); }
+  };
+  function valid(k, o) { return obj(o) && o.format === "invest_lab." + k && o.version === 1 && SHAPE[k](o); }
+  function jst(s) {
+    var m = /^(\d{4})-(\d\d?)-(\d\d?)[ T](\d\d?):(\d\d)/.exec(String(s || ""));
+    return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4] - 9, +m[5]) : NaN;
+  }
+  function age(ms) {
+    if (!isFinite(ms)) return "—";
+    var n = Math.max(0, Math.floor(ms / 60000));
+    return n < 1 ? "たった今" : n < 60 ? n + "分前" : n < 1440 ? Math.floor(n / 60) + "時間前" : Math.floor(n / 1440) + "日前";
+  }
+  function shortTime(s) { var m = /^\d{4}-(\d\d?)-(\d\d?)[ T](\d\d?:\d\d)/.exec(String(s || "")); return m ? +m[1] + "/" + +m[2] + " " + m[3] : String(s || "—"); }
+  function parts(id) { var a = String(id).split("|"); return { time: a[0] || "", side: a[1] || "", strategy: a.slice(2).join("|") }; }
+  function reason(s) { return Array.from(String(s || "").split(/\s+/).filter(Boolean).join(" ")).slice(0, 200).join(""); }
+  function same(row, sent) { return (row.decision || "") === sent.d && reason(row.reason) === sent.r; }
+  function judge(row, sent, queued, pcAt) {
+    var pc = { decision: row.decision || "", reason: row.reason || "", state: "" };
+    if (!sent || (!queued && (sent.ok || same(row, sent)))) return pc;
+    if (queued) return { decision: sent.d, reason: sent.r, state: "queue" };
+    if (pcAt - sent.a > LATE) { pc.state = "lost"; return pc; }
+    return { decision: sent.d, reason: sent.r, state: "wait" };
+  }
+  function decision(id, d, why, now) {
+    var p = parts(id), t = new Date(now + 9 * 3600000).toISOString().slice(0, 19);
+    return { name: "decision_" + t.replace(/\D/g, "") + "_" + ("000" + Math.floor(Math.random() * 10000)).slice(-4) + ".json",
+      body: { format: "invest_lab.decision", version: 1, time: p.time, side: p.side, strategy: p.strategy, decision: d, reason: reason(why), decided_at: t + "+09:00" } };
+  }
+  return { KINDS: KINDS, file: file, valid: valid, jst: jst, age: age, shortTime: shortTime, parts: parts, reason: reason, same: same, judge: judge, decision: decision };
+})();
+</script>
+<!-- /part:Invest -->
+<!-- part:Sample v202612251304 needs:(なし) -->
+<script>
+/* Sample: まだ何も読み込んでいないときに出す見本(すべて作り物の数字)。Sample.make(今) = {home, results, journal, notices} */
+window.Sample = (function () {
+  function make(now) {
+    function at(minAgo) { return new Date(now + 9 * 3600000 - minAgo * 60000).toISOString().slice(0, 16).replace("T", " "); }
+    function doc(k, o) { return Object.assign({ format: "invest_lab." + k, version: 1, written_at: at(1).replace(" ", "T") + ":00+09:00", tool: "sample" }, o); }
+    var rows = [["買い", 100.1, "", "", null], ["売り", 100.2, "入る", "見本の理由", [1, 2, 3, -1]], ["買い", 100, "見送る", "見本の理由", [-1, -2, 1, -3]]].map(function (r, i) {
+      var t = at(30 + i * 90);
+      return { id: t + "|" + r[0] + "|見本", time: t, strategy: "見本", side: r[0], price: r[1], sent: "Discord", decision: r[2], reason: r[3],
+        score: r[4] && { "15分後": r[4][0], "60分後": r[4][1], "最大の含み益": r[4][2], "最大の含み損": r[4][3] } };
+    });
+    return {
+      home: doc("home", { data: { available: true, last_time: at(20), last_mid: 100, spread_pips: 1, behind_days: 0 }, watch: { state: "running", mode: "discord" }, signals: { total: 3, undecided: 1, last_time: rows[0].time } }),
+      results: doc("results", { total: 2, experiments: [2, 1].map(function (n) { return { run_id: n, run_at: at(1440 * (3 - n)), name: "見本 " + n, strategy: "見本", period: "見本の期間", trades: 100, total_pips: n === 2 ? 10 : -10, expectancy_pips: n === 2 ? 0.1 : -0.1, win_rate: 0.5, folder: "" }; }) }),
+      journal: doc("journal", { total: 3, rows: rows, summary: rows.slice(1).map(function (r) { return Object.assign({ decision: r.decision, count: 1 }, r.score); }),
+        latest_trades: { run_id: 2, name: "見本 2", total: 2, rows: [1, -1].map(function (p, i) { return { entry_time: at(200 + i * 60), exit_time: at(190 + i * 60), side: "買い", entry: 100, exit: 100 + p / 100, pnl_pips: p, reason: "見本" }; }) } }),
+      notices: doc("notices", { items: rows.map(function (r) { return { id: r.id, time: r.time, title: "見本 " + r.side + " " + r.price, needs_decision: !r.decision }; }) })
+    };
+  }
+  return { make: make };
+})();
+</script>
+<!-- /part:Sample -->
+<!-- part:Store v202612251304 needs:DriveSync -->
+<script>
+/* Store: この端末に覚えておくもの。Store.cache = 最後に読んだ4種類 {種類: {id, mt, body}} / Store.outbox = まだ送れていない判断 [{id, name, body}]
+   Store.st = ほかの端末と合わせる記録 {seen: [見た通知の id], days: {sent: {通知の id: {d, r, a, ok}}}, mt}(形は DriveSync の決まり)
+   Store.saveCache() / saveOutbox() / saveState() / Store.at(時刻?) = 最後に読んだ時刻 / Store.wipe() = 全部消す / Store.usable() = 保存できるか */
+window.Store = (function () {
+  var P = "invest_lab_", NAMES = ["seen"], usable = true, prev = null, self;
+  function get(k, d) { try { var t = localStorage.getItem(P + k); return t ? JSON.parse(t) : d; } catch (e) { return d; } }
+  function set(k, v) { try { localStorage.setItem(P + k, JSON.stringify(v)); usable = true; } catch (e) { usable = false; } }
+  function isObj(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
+  function fix(s) {
+    if (!isObj(s)) s = {};
+    if (!Array.isArray(s.seen)) s.seen = [];
+    if (!isObj(s.days)) s.days = {};
+    if (!isObj(s.days.sent)) s.days.sent = {};
+    DriveSync.stamps(s); return s;
+  }
+  function saveState() { prev = DriveSync.track(self.st, NAMES, prev); set("state", self.st); }
+  function merge(remote) { var n = DriveSync.merge(self.st, fix(remote), NAMES); fix(self.st); prev = DriveSync.snap(self.st, NAMES); set("state", self.st); return n; }
+  function at(v) { if (v) set("at", v); return get("at", 0); }
+  function wipe() { ["cache", "outbox", "state", "at"].forEach(function (k) { try { localStorage.removeItem(P + k); } catch (e) {} }); init(); }
+  function init() {
+    var c = get("cache", {}), o = get("outbox", []);
+    self.cache = isObj(c) ? c : {}; self.outbox = Array.isArray(o) ? o : []; self.st = fix(get("state", {}));
+    prev = DriveSync.snap(self.st, NAMES);
+  }
+  self = { saveState: saveState, saveCache: function () { set("cache", self.cache); }, saveOutbox: function () { set("outbox", self.outbox); }, merge: merge, at: at, wipe: wipe, usable: function () { return usable; } };
+  init(); return self;
+})();
+</script>
+<!-- /part:Store -->
+<!-- part:Courier v202612251304 needs:GAuth,DriveBox,DriveSync,Invest,Store -->
+<script>
+/* Courier: ドライブと Store の間の運び役(画面は持たない)。
+   Courier.run() = 判断を送る → 4種類を読む → 端末どうしの記録を合わせる。Promise<{warn: [気づいたこと…]}>
+   Courier.auto() = 画面を出さずに run できるか / Courier.busy() = 動いているか */
+window.Courier = (function () {
+  var FROM = "export_app", ROOT = "invest_lab_sync", INBOX = "inbox", APP = "invest_lab_app", inbox = "", now = null, okOnce = false;
+  function flush(tok, tries) {
+    var x = Store.outbox[0]; if (!x) return Promise.resolve();
+    return (inbox ? Promise.resolve(inbox) : DriveBox.folder(tok, [ROOT, INBOX])).then(function (id) { inbox = id; return DriveBox.put(tok, id, x.name, x.body); }).then(function () {
+      Store.outbox = Store.outbox.filter(function (y) { return y.name !== x.name; }); Store.saveOutbox();
+      var s = Store.st.days.sent[x.id];
+      if (s && !Store.outbox.some(function (y) { return y.id === x.id; })) { Store.st.days.sent[x.id] = { d: s.d, r: s.r, a: Date.now() }; Store.saveState(); }
+      return flush(tok, 0);
+    }, function (e) { if (e.status === 404 && !tries) { inbox = ""; return flush(tok, 1); } throw e; });
+  }
+  /* 新しい順に試し、形の合う最初の1つを使う(PC が書き換えている途中のものは飛ばす) */
+  function take(tok, k, cands) {
+    if (!cands.length) return Promise.resolve(false);
+    var f = cands[0], c = Store.cache[k];
+    if (c && c.id === f.id && c.mt === f.modifiedTime && Invest.valid(k, c.body)) return Promise.resolve(true);
+    return DriveBox.json(tok, f.id).catch(function (e) { if (e.status && e.status !== 404) throw e; return null; }).then(function (o) {
+      if (!Invest.valid(k, o)) return take(tok, k, cands.slice(1));
+      Store.cache[k] = { id: f.id, mt: f.modifiedTime, body: o }; return true;
+    });
+  }
+  function pull(tok) {
+    return DriveBox.find(tok, FROM, Invest.KINDS.map(Invest.file)).then(function (r) {
+      if (!r.folder) throw new Error("ドライブに " + FROM + " フォルダがありません");
+      return Promise.all(Invest.KINDS.map(function (k) { return take(tok, k, r.files[Invest.file(k)] || []); }));
+    }).then(function (got) { Store.saveCache(); return Invest.KINDS.filter(function (k, i) { return !got[i]; }).map(Invest.file); });
+  }
+  /* PC に届いた判断に印を付ける。印が付いたあとに PC で直した内容は、PC のほうを出す */
+  function settle() {
+    var j = Store.cache.journal, sent = Store.st.days.sent, hit = false; if (!j) return;
+    j.body.rows.forEach(function (r) {
+      var s = sent[r.id];
+      if (s && !s.ok && Invest.same(r, s) && !Store.outbox.some(function (y) { return y.id === r.id; })) { sent[r.id] = { d: s.d, r: s.r, a: s.a, ok: 1 }; hit = true; }
+    });
+    if (hit) Store.saveState();
+  }
+  /* ほかの兄弟アプリで「読む許可なし」にしてあると、DriveSync は別の許可を取り直す。小窓が勝手に開かないよう、その許可がまだ無いときは合わせない */
+  function shareable() {
+    var off = false; try { off = localStorage.getItem("drivesync_read_off") === "1"; } catch (e) {}
+    return GAuth.native() || !off || !!GAuth.cached(["https://www.googleapis.com/auth/drive.file"]);
+  }
+  function share() {
+    if (!shareable()) return Promise.resolve();
+    return DriveSync.sync({ folder: ROOT, file: "invest_lab_state.json", backup: "invest_lab_state_prev.json", app: APP,
+      data: function () { return { app: APP, v: 1, made: new Date().toISOString(), data: JSON.parse(JSON.stringify(Store.st)) }; },
+      apply: function (x) { return x && x.data ? Store.merge(x.data) : 0; } });
+  }
+  function run() {
+    if (now) return now;
+    var warn = [], tok = null;
+    function soft(head) { return function (e) { warn.push(head + ": " + ((e && e.message) || e)); }; }
+    now = DriveBox.tokens().then(function (t) { tok = t; return flush(t.own, 0).catch(soft("判断を送れませんでした")); })
+      .then(function () { return pull(tok.read); })
+      .then(function (missing) { if (missing.length) warn.push("読めないファイル: " + missing.join("、")); settle(); Store.at(Date.now()); return share().catch(soft("端末どうしの記録を合わせられませんでした")); })
+      .then(function () { return Store.outbox.length && !warn.length ? flush(tok.own, 0).catch(soft("判断を送れませんでした")) : null; })
+      .then(function () { now = null; okOnce = true; return { warn: warn }; }, function (e) { now = null; okOnce = false; throw e; });
+    return now;
+  }
+  return { run: run, busy: function () { return !!now; }, auto: function () { return DriveBox.ready() || (GAuth.native() && okOnce); } };
+})();
+</script>
+<!-- /part:Courier -->
+<!-- part:Views v202612251304 needs:Ui,Btn,Seg,Fig,Invest -->
+<script>
+/* Views: 画面の部品。どれも {html(m) = 画面の HTML, on: {操作の名前: 関数(押されたボタン, app)}} の形で、保存・通信はしない(app に頼む)。
+   m = App.model() が作る、その時点の値 {now, sample, home, results, journal, notices, rowOf(id), eff(行), undecided, fresh(id), outbox, at, askId, clientId} */
+window.Views = (function () {
+  var E = Ui.esc;
+  function side(s) { return s ? Fig.tag(s, s === "買い" ? "ok" : s === "売り" ? "bad" : "") : ""; }
+  function judged(e) {
+    var st = { queue: ["未送信", "warn"], wait: ["反映待ち", "acc"], lost: ["未反映", "warn"] }[e.state];
+    return Fig.tag(e.decision || "未記入", e.decision ? "acc" : "warn") + (st ? " " + Fig.tag(st[0], st[1]) : "");
+  }
+  function scores(s) {
+    return s ? '<div class="grid3">' + [["15分後", "15分後"], ["60分後", "60分後"]].map(function (k) { return Fig.cell(k[0], Fig.signed(s[k[1]], 1)); }).join("") +
+      Fig.cell("含み益/含み損", Fig.signed(s["最大の含み益"], 1) + " / " + Fig.signed(s["最大の含み損"], 1)) + "</div>" : "";
+  }
+  function price(v) { return Fig.num(v, 3); }
+
+  /* ① ホーム */
+  var Home = {
+    WATCH: { running: ["動いている", "ok"], not_running_in_app: ["止まっている", "warn"], app_closed: ["画面アプリが閉じている", "warn"] },
+    MODE: { discord: "Discord に通知", screen_only: "画面だけ" },
+    html: function (m) {
+      var h = m.home; if (!h) return Ui.card(Ui.empty("なし"));
+      var d = h.data, w = this.WATCH[h.watch.state] || ["不明", ""], wrote = Invest.jst(h.written_at), late = !(m.now - wrote < 5 * 60000), old = m.now - Invest.jst(d.last_time);
+      return "<h2>最後の足</h2>" + Ui.card(d.available ?
+          '<div class="big">' + price(d.last_mid) + "</div>" + Fig.kv("時刻", E(Invest.shortTime(d.last_time))) + Fig.kv("データの古さ", Fig.tag(Invest.age(old), old > 4 * 86400000 ? "warn" : "ok")) + Fig.kv("スプレッド", Fig.num(d.spread_pips, 1) + " pips")
+          : Ui.empty("データなし")) +
+        "<h2>見張り</h2>" + Ui.card(Fig.kv("状況", Fig.tag(w[0], late ? "" : w[1])) + (h.watch.mode ? Fig.kv("方法", E(this.MODE[h.watch.mode] || h.watch.mode)) : "") + Fig.kv("PC の書き出し", Fig.tag(Invest.age(m.now - wrote), late ? "warn" : "ok"))) +
+        "<h2>通知</h2>" + Ui.card('<div class="grid3">' + Fig.cell("全部", '<span class="big">' + Fig.num(h.signals.total) + "</span>") + Fig.cell("未記入", '<span class="big">' + m.undecided + "</span>") + Fig.cell("新着", '<span class="big">' + m.freshCount + "</span>") + "</div>" +
+          Fig.kv("最後の通知", E(Invest.shortTime(h.signals.last_time))) + Btn.html("通知を見る", { kind: "sub", size: "sm", cls: "u-w100 u-mt8", icon: "bolt", attr: 'type="button" data-act="tab" data-v="notices"' }));
+    }, on: {}
+  };
+
+  /* ② 検証結果 */
+  var Results = {
+    html: function (m) {
+      var r = m.results, a = r ? r.experiments : [];
+      return Ui.row("検証結果", Ui.sub(a.length + " / " + Fig.num(r ? r.total : 0) + "件")) + '<div class="u-mt8"></div>' + (a.map(function (x) {
+        return Ui.card(Ui.row('<span class="name">' + E(x.name || x.strategy) + "</span>", Ui.sub("#" + E(x.run_id))) + Ui.note(E([x.strategy, x.period].filter(Boolean).join(" ・ "))) +
+          '<div class="grid3">' + Fig.cell("期待値/回", Fig.signed(x.expectancy_pips, 2)) + Fig.cell("合計 pips", Fig.signed(x.total_pips, 1)) + Fig.cell("勝率", Fig.pct(x.win_rate)) + "</div>" +
+          '<div class="grid3">' + Fig.cell("取引", Fig.num(x.trades) + "回") + Fig.cell("実行", E(Invest.shortTime(x.run_at))) + "</div>");
+      }).join("") || Ui.card(Ui.empty("なし")));
+    }, on: {}
+  };
+
+  /* ③ 判断記録 */
+  var Journal = {
+    part: "rows", PARTS: [["rows", "記録"], ["mean", "平均"], ["trades", "取引"]],
+    rows: function (m) {
+      return (m.journal ? m.journal.rows : []).map(function (r) {
+        var e = m.eff(r);
+        return Ui.card(Ui.row('<span class="num">' + E(Invest.shortTime(r.time)) + "</span>", "<span>" + judged(e) + "</span>") +
+          '<div class="u-mt6">' + side(r.side) + " " + '<span class="num">' + price(r.price) + "</span> " + Ui.sub(E(r.strategy)) + "</div>" + (e.reason ? '<div class="txt">' + E(e.reason) + "</div>" : "") + scores(r.score));
+      }).join("");
+    },
+    mean: function (m) {
+      var a = m.journal ? m.journal.summary : [];
+      return a.length ? Ui.card(Fig.table(["判断", "件数", "15分後", "60分後", "最大の含み益", "最大の含み損"], a.map(function (s) {
+        return [E(s.decision), Fig.num(s.count)].concat(["15分後", "60分後", "最大の含み益", "最大の含み損"].map(function (k) { return Fig.signed(s[k], 2); }));
+      }))) : "";
+    },
+    trades: function (m) {
+      var t = m.journal && m.journal.latest_trades; if (!t || !t.rows.length) return "";
+      return Ui.row(E(t.name || "#" + t.run_id), Ui.sub(t.rows.length + " / " + Fig.num(t.total) + "件")) + '<div class="u-mt8"></div>' + Ui.card(t.rows.map(function (x) {
+        return Ui.el('<div class="row"><span>' + side(x.side) + ' <span class="num">' + E(Invest.shortTime(x.entry_time)) + "</span></span>" + Fig.signed(x.pnl_pips, 1, " pips") + "</div>" +
+          Ui.note('<span class="num">' + price(x.entry) + " → " + price(x.exit) + "</span> ・ " + E(Invest.shortTime(x.exit_time)) + (x.reason ? " ・ " + E(x.reason) : ""), 4));
+      }).join(""));
+    },
+    html: function (m) {
+      return '<div class="seg u-mb10" id="jseg">' + Seg.html("act=\"part\" data-v", this.PARTS) + "</div>" + (this[this.part](m) || Ui.card(Ui.empty("なし")));
+    },
+    after: function () { Seg.set("jseg", "v", this.part); },
+    on: { part: function (b, app) { Journal.part = b.getAttribute("data-v"); app.render(); } }
+  };
+
+  /* ④ 通知の箱 */
+  var Notices = {
+    open: "", draft: null,
+    form: function (r, e) {
+      var id = E(r.id), text = this.draft == null ? e.reason : this.draft;
+      function act(label, v, on) { return Btn.html(label, { kind: on ? "" : "sub", icon: on ? "check" : false, attr: 'type="button" data-act="decide" data-v="' + v + '"' }); }
+      return '<div class="u-mt10">' + Ui.sub("理由") + '<textarea id="why" class="u-mt4" rows="2" maxlength="200" aria-label="理由" data-id="' + id + '">' + E(text) + "</textarea></div>" +
+        Ui.btns(act("入る", "入る", e.decision === "入る") + act("見送る", "見送る", e.decision === "見送る")) +
+        Ui.btns(Btn.html("理由だけ保存", { kind: "sub", size: "sm", attr: 'type="button" data-act="keep"' }) + (e.decision ? Btn.html("未記入に戻す", { kind: "warn", size: "sm", attr: 'type="button" data-act="decide" data-v=""' }) : ""));
+    },
+    html: function (m) {
+      var self = this;
+      return (m.notices ? m.notices.items : []).map(function (n) {
+        var r = m.rowOf(n.id), e = m.eff(r), on = self.open === n.id;
+        return Ui.card(Btn.html('<span class="row"><span class="num">' + (m.fresh(n.id) ? Fig.tag("新着", "bad") + " " : "") + E(Invest.shortTime(n.time)) + "</span><span>" + judged(e) + "</span></span>" +
+            '<span class="u-mt6 nline">' + side(r.side) + ' <span class="num">' + price(r.price) + "</span> " + Ui.sub(E(r.strategy)) + "</span>" + (!on && e.reason ? '<span class="txt nline">' + E(e.reason) + "</span>" : ""),
+            { kind: "raw", cls: "nhead", icon: false, attr: 'type="button" data-act="open" data-v="' + E(n.id) + '" aria-expanded="' + on + '"' }) +
+          (on ? scores(r.score) + self.form(r, e) : ""));
+      }).join("") || Ui.card(Ui.empty("なし"));
+    },
+    on: {
+      open: function (b, app) { var id = b.getAttribute("data-v"); Notices.open = Notices.open === id ? "" : id; Notices.draft = null; app.render(); },
+      decide: function (b, app) { Notices.send(b.getAttribute("data-v"), app); },
+      keep: function (b, app) { Notices.send(null, app); }
+    },
+    send: function (d, app) { var why = document.getElementById("why").value, id = this.open; this.draft = null; app.decide(id, d, why); },
+    input: function (t) { if (t.id === "why") this.draft = t.value; }
+  };
+
+  /* 設定 */
+  var Settings = {
+    html: function (m) {
+      return "<h2>ドライブ</h2>" + Ui.card((m.askId ? Ui.sub("クライアント ID") + '<input type="text" id="gcid" class="u-mb10 u-mt4" value="' + E(m.clientId) + '" autocomplete="off" aria-label="クライアント ID">' : "") +
+          Btn.html("読み込む", { icon: "cloud", attr: 'type="button" data-act="load"' }) + '<div class="u-mt8"></div>' + Fig.kv("前回", m.at ? Invest.age(m.now - m.at) : "—") + Fig.kv("未送信の判断", m.outbox + "件")) +
+        '<div class="u-mt40">' + Btn.html("この端末の記録を消す", { kind: "warn", icon: "trash", armLabel: m.outbox ? "未送信 " + m.outbox + "件も消す" : "もう一度押すと消す", attr: 'type="button" data-act="wipe"' }) + "</div>";
+    },
+    on: { wipe: function (b, app) { app.wipe(); } },
+    input: function (t, app) { if (t.id === "gcid") app.setClientId(t.value.trim()); }
+  };
+  return { home: Home, results: Results, journal: Journal, notices: Notices, set: Settings };
+})();
+</script>
+<style>
+.nhead{display:block;width:100%;background:none;border:0;padding:0;text-align:left}
+.nline{display:block}
+.u-mt40{margin-top:40px}
+.notes{color:var(--warn);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+</style>
+<!-- /part:Views -->
+<script>
+/* App: 部品をつなぐ本体。どの画面を出すか・いつ読み込むか・押されたときの振り分けだけを持つ */
+(function () {
+  var VER = "202612251304", TABS = [["home", "ホーム", "home"], ["results", "検証結果", "chart"], ["journal", "判断記録", "list"], ["notices", "通知", "bolt"]];
+  var tab = "home", warn = [], fresh = {}, demo = null, toastT = null;
+  function $(id) { return document.getElementById(id); }
+  function toast(text, bad) {
+    var t = $("toast"); clearTimeout(toastT); t.textContent = text; t.className = "toast" + (bad ? " w" : "");
+    toastT = setTimeout(function () { Ui.show(t, false); }, bad ? 6000 : 2000);
+  }
+
+  function model() {
+    var now = Date.now(), c = Store.cache, sample = !Object.keys(c).length;
+    if (sample && !demo) demo = { data: Sample.make(now), sent: {} };
+    if (!sample) demo = null;
+    function doc(k) { return sample ? demo.data[k] : c[k] && Invest.valid(k, c[k].body) ? c[k].body : null; }
+    var m = { now: now, sample: sample, at: Store.at(), askId: !GAuth.native() && !GAuth.sharedId(), clientId: GAuth.ownId(), outbox: Store.outbox.length }, by = {}, sent = sample ? demo.sent : Store.st.days.sent, queued = {}, seen = {};
+    Invest.KINDS.forEach(function (k) { m[k] = doc(k); });
+    Store.outbox.forEach(function (x) { queued[x.id] = 1; }); Store.st.seen.forEach(function (id) { seen[id] = 1; });
+    var rows = m.journal ? m.journal.rows : [], items = m.notices ? m.notices.items : [], pcAt = m.home ? Invest.jst(m.home.written_at) : 0;
+    rows.forEach(function (r) { by[r.id] = r; });
+    m.rowOf = function (id) { var p = Invest.parts(id); return by[id] || { id: id, time: p.time, side: p.side, strategy: p.strategy, price: null, decision: "", reason: "", score: null }; };
+    m.eff = function (r) { return Invest.judge(r, sent[r.id], !!queued[r.id], pcAt); };
+    m.fresh = function (id) { return !!fresh[id] || !seen[id]; };
+    m.freshCount = sample ? 0 : items.filter(function (n) { return !seen[n.id]; }).length;
+    m.undecided = rows.reduce(function (n, r) { return n + (m.eff(r).decision ? 0 : 1) - (r.decision ? 0 : 1); }, m.home ? m.home.signals.undecided || 0 : 0);
+    return m;
+  }
+
+  /* 通知の画面を出したら「見た」ことにする。その場では新着の印を残し、画面を離れたら消える */
+  function look(m) {
+    if (tab !== "notices") { fresh = {}; return; }
+    if (m.sample || !m.notices || !m.freshCount) return;
+    m.notices.items.forEach(function (n) { if (m.fresh(n.id)) fresh[n.id] = 1; });
+    Store.st.seen = m.notices.items.map(function (n) { return n.id; }); Store.saveState();
+  }
+  function render() {
+    var v = Views[tab], m = model(); look(m); m = model();
+    var notes = (Store.usable() ? [] : ["この端末では保存できません"]).concat(warn);
+    $("main").innerHTML = (m.sample ? '<div class="u-mb10">' + Fig.tag("見本", "warn") + "</div>" : "") + (notes.length ? Ui.card('<div class="notes">' + notes.map(Ui.esc).join("<br>") + "</div>") : "") + v.html(m);
+    if (v.after) v.after();
+    $("nav").innerHTML = TABS.map(function (t) {
+      return Btn.html(t[1] + (t[0] === "notices" && m.freshCount ? '<span class="badge">' + m.freshCount + "</span>" : ""), { kind: "raw", icon: t[2], cls: t[0] === tab ? "on" : "", attr: 'type="button" data-act="tab" data-v="' + t[0] + '"' });
+    }).join("");
+    $("hload").classList.toggle("busy", Courier.busy());
+  }
+  /* 裏で読み込んだあとの描き直し。文字を打っている最中は触らない */
+  function refresh() { var a = document.activeElement; if (a && a.closest && a.closest("main") && /^(TEXTAREA|INPUT)$/.test(a.tagName)) return; render(); }
+
+  function load(quiet) {
+    if (!GAuth.ok()) { if (!quiet) { go("set"); toast("クライアント ID がありません", true); } return; }
+    var p = Courier.run(); $("hload").classList.add("busy");
+    p.then(function (r) {
+      warn = r.warn; refresh(); $("hload").classList.remove("busy");
+      if (!quiet) toast(warn.length ? warn[0] : "読み込みました", warn.length > 0);
+      if (Store.outbox.length && !warn.length) load(true);
+    }, function (e) { warn = [(e && e.message) || "読み込めませんでした"]; refresh(); $("hload").classList.remove("busy"); if (!quiet) toast(warn[0], true); });
+  }
+  function auto() { if (!document.hidden && !Courier.busy() && Courier.auto()) load(true); }
+
+  /* d が null のときは、今の判断のまま理由だけ */
+  function decide(id, d, why) {
+    var m = model(), e = m.eff(m.rowOf(id)), x = Invest.decision(id, d == null ? e.decision : d, why, Date.now()), s = { d: x.body.decision, r: x.body.reason, a: Date.now() };
+    if (m.sample) { var r = m.rowOf(id); r.decision = s.d; r.reason = s.r; render(); return; }
+    Store.st.days.sent[id] = s; Store.saveState();
+    Store.outbox = Store.outbox.filter(function (y) { return y.id !== id; }).concat([{ id: id, name: x.name, body: x.body }]); Store.saveOutbox();
+    if (document.activeElement) document.activeElement.blur();
+    render(); load(true);
+  }
+  function wipe() { Store.wipe(); warn = []; fresh = {}; demo = null; render(); toast("消しました"); }
+
+  function route() { var h = location.hash.slice(1); tab = Object.prototype.hasOwnProperty.call(Views, h) ? h : "home"; render(); window.scrollTo(0, 0); }
+  function go(t) { var h = t === "home" ? "" : "#" + t; if (location.hash === h) route(); else if (h) location.hash = h; else { history.pushState(null, "", location.pathname + location.search); route(); } }
+
+  var app = { render: render, decide: decide, wipe: wipe, setClientId: GAuth.setClientId };
+  var on = { load: function () { load(false); }, tab: function (b) { go(b.getAttribute("data-v")); } };
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest ? ev.target.closest("[data-act]") : null; if (!b) return;
+    var act = b.getAttribute("data-act"), f = Views[tab].on[act] || on[act]; if (f) f(b, app);
+  });
+  document.addEventListener("input", function (ev) { if (Views[tab].input) Views[tab].input(ev.target, app); });
+  window.addEventListener("hashchange", route); window.addEventListener("popstate", route);
+  document.addEventListener("visibilitychange", auto);
+  setInterval(function () { auto(); if (!document.hidden && tab === "home") refresh(); }, 60000);
+
+  Btn.decorate(); route(); GAuth.preload();
+  if (GAuth.native() || DriveBox.ready()) load(true);
+  if ("serviceWorker" in navigator && !GAuth.native()) { try { navigator.serviceWorker.register("sw.js"); } catch (e) {} }
+})();
+</script>
+</body>
+</html>
